@@ -193,11 +193,33 @@ export default function Achievements() {
           </div>
         </div>
 
-        <div className="mt-6 h-2 overflow-hidden rounded-full bg-black/40">
+        <div className="mt-6 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-medium text-[#B8B8C0]">
+              Collection progress
+            </span>
+            <span className="font-bold tabular-nums text-[#E6BD69]">
+              {data.stats.unlocked} of {data.stats.total} unlocked
+            </span>
+          </div>
+
           <div
-            className="h-full rounded-full bg-linear-to-r from-[#D6A84B] to-[#E6BD69] transition-all duration-700"
-            style={{ width: `${unlockPercentage}%` }}
-          />
+            role="progressbar"
+            aria-label="Achievement collection progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={unlockPercentage}
+            className="h-4 overflow-hidden rounded-full border border-white/10 bg-white/10 p-0.5"
+          >
+            <div
+              className="h-full rounded-full bg-linear-to-r from-[#D6A84B] via-[#E6BD69] to-[#F5D58A] shadow-[0_0_12px_rgba(214,168,75,0.55)] transition-[width] duration-700 ease-out"
+              style={{ width: `${unlockPercentage}%` }}
+            />
+          </div>
+
+          <p className="text-right text-xs font-semibold tabular-nums text-[#E6BD69]">
+            {unlockPercentage}% completed
+          </p>
         </div>
       </div>
 
@@ -220,6 +242,8 @@ export default function Achievements() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data.achievements.map((achievement) => {
           const rarity = RARITY_STYLES[achievement.rarity];
+
+          const progress = Math.min(100, Math.max(0, achievement.percentage));
 
           return (
             <article
@@ -272,21 +296,36 @@ export default function Achievements() {
 
               <div className="mt-5">
                 <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#777780]">
+                  <span className="text-[#A6A6AE]">
                     {achievement.unlocked ? "Completed" : "Progress"}
                   </span>
-                  <span className="font-medium tabular-nums text-[#D6A84B]">
-                    {achievement.current.toLocaleString()} /{" "}
-                    {achievement.target.toLocaleString()}
-                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium tabular-nums text-white/75">
+                      {achievement.current.toLocaleString()} /{" "}
+                      {achievement.target.toLocaleString()}
+                    </span>
+                    <span className="min-w-9 rounded-md bg-[#D6A84B]/10 px-1.5 py-1 text-center font-bold tabular-nums text-[#E6BD69]">
+                      {progress}%
+                    </span>
+                  </div>
                 </div>
 
-                <div className="h-1.5 overflow-hidden rounded-full bg-black/40">
+                <div
+                  className="h-2.5 overflow-hidden rounded-full bg-white/10 ring-1 ring-inset ring-white/10"
+                  role="progressbar"
+                  aria-label={`${achievement.title} progress`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progress}
+                >
                   <div
-                    className={`h-full rounded-full transition-all duration-700 ${
-                      achievement.unlocked ? "bg-[#D6A84B]" : "bg-white/30"
+                    className={`h-full rounded-full bg-linear-to-r from-[#D6A84B] to-[#F1CF7A] transition-[width] duration-700 ease-out ${
+                      achievement.unlocked
+                        ? "shadow-[0_0_10px_rgba(214,168,75,0.45)]"
+                        : "shadow-[0_0_6px_rgba(214,168,75,0.25)]"
                     }`}
-                    style={{ width: `${achievement.percentage}%` }}
+                    style={{ width: `${progress}%` }}
                   />
                 </div>
 

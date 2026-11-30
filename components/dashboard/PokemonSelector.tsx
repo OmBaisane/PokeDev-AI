@@ -91,6 +91,12 @@ export default function PokemonSelector({
     });
   }
 
+  // Once a starter is selected, hide the entire starter selection section.
+  // The selected Pokémon is displayed through ProgressOverview instead.
+  if (selectedPokemon) {
+    return null;
+  }
+
   return (
     <section className="mt-16" aria-labelledby="starter-heading">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

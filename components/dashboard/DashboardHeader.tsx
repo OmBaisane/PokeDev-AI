@@ -4,6 +4,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions/logout";
 import ThemeSwitcher from "@/components/dashboard/ThemeSwitcher";
 import MobileDashboardNav from "@/components/dashboard/MobileDashboardNav";
+import DesktopDashboardNav from "@/components/dashboard/DesktopDashboardNav";
 
 type DashboardHeaderProps = {
   userName: string;
@@ -17,25 +18,6 @@ type DashboardHeaderProps = {
     | "stats"
     | "history";
 };
-
-const navigation = [
-  { label: "Dashboard", href: "/dashboard", key: "dashboard" },
-  { label: "Debug Lab", href: "/dashboard/debug-lab", key: "debug-lab" },
-  { label: "Challenges", href: "/dashboard/challenges", key: "challenges" },
-  {
-    label: "Daily Quests",
-    href: "/dashboard/daily-quests",
-    key: "daily-quests",
-  },
-  { label: "Milestones", href: "/dashboard/milestones", key: "milestones" },
-  {
-    label: "Achievements",
-    href: "/dashboard/achievements",
-    key: "achievements",
-  },
-  { label: "Developer Stats", href: "/dashboard/stats", key: "stats" },
-  { label: "History", href: "/dashboard/history", key: "history" },
-] as const;
 
 export default function DashboardHeader({
   userName,
@@ -69,29 +51,7 @@ export default function DashboardHeader({
             </div>
           </Link>
 
-          <nav
-            aria-label="Dashboard navigation"
-            className="hidden items-center gap-7 lg:flex"
-          >
-            {navigation.map((item) => {
-              const isActive = activePage === item.key;
-
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`text-sm transition ${
-                    isActive
-                      ? "font-semibold text-[#E6BD69]"
-                      : "text-white/55 hover:text-[#E6BD69]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <DesktopDashboardNav key={activePage} activePage={activePage} />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0 sm:gap-3">
             <div className="hidden text-right sm:block">
