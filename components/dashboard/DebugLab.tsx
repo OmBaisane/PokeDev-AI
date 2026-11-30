@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { DebugAnalysisResponse } from "@/lib/ai/schemas";
 
 import ProgressCelebration from "@/components/dashboard/ProgressCelebration";
-import { useProgressCelebration } from "@/components/dashboard/useProgressCelebration";
+import { useProgressCelebration } from "@/hooks/useProgressCelebration";
 
 type Language = "javascript" | "typescript" | "python";
 

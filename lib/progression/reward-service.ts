@@ -12,6 +12,8 @@ import {
   type ChallengeDifficulty,
 } from "@/lib/progression/config";
 
+import { DAILY_QUESTS, getUtcDateKey } from "@/lib/progression/daily-quests";
+
 type AwardProgressionXpInput =
   | {
       userId: string;
@@ -28,6 +30,12 @@ type AwardProgressionXpInput =
       userId: string;
       sourceType: "milestone";
       sourceId: string;
+    }
+  | {
+      userId: string;
+      sourceType: "daily-quest";
+      questId: string;
+      dateKey: string;
     };
 
 type AwardProgressionXpResult = {
@@ -46,11 +54,40 @@ function getRewardAmount(input: AwardProgressionXpInput): number {
   switch (input.sourceType) {
     case "analysis":
       return XP_REWARDS.analysis;
+
     case "challenge":
       return XP_REWARDS.challenge[input.difficulty];
+
     case "milestone":
       return XP_REWARDS.milestone;
+
+    case "daily-quest": {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(input.dateKey) ||
+        input.dateKey !== getUtcDateKey()
+      ) {
+        throw new Error("Daily quest has expired.");
+      }
+
+      const quest = DAILY_QUESTS.find(
+        (dailyQuest) => dailyQuest.id === input.questId,
+      );
+
+      if (!quest) {
+        throw new Error("Invalid daily quest.");
+      }
+
+      return quest.rewardXp;
+    }
   }
+}
+
+function getProgressionSourceId(input: AwardProgressionXpInput): string {
+  if (input.sourceType === "daily-quest") {
+    return `${input.dateKey}:${input.questId}`;
+  }
+
+  return input.sourceId.trim();
 }
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -69,7 +106,7 @@ export async function awardProgressionXp(
     throw new Error("Invalid user ID.");
   }
 
-  const sourceId = input.sourceId.trim();
+  const sourceId = getProgressionSourceId(input);
 
   if (!sourceId || sourceId.length > 150) {
     throw new Error("Invalid progression source ID.");

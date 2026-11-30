@@ -3,11 +3,32 @@
 import Image from "next/image";
 
 import { POKEMON_EVOLUTION } from "@/lib/progression/config";
-import type { ProgressCelebrationData } from "./useProgressCelebration";
+import type { ProgressCelebrationData } from "@/hooks/useProgressCelebration";
 
 type Props = {
   celebration: ProgressCelebrationData | null;
   onClose: () => void;
+};
+
+const idleGifs: Record<
+  "Pyronix" | "Aquavex" | "Thornyx",
+  readonly [string, string, string]
+> = {
+  Pyronix: [
+    "/images/pokemon/idle/pyronix.gif",
+    "/images/pokemon/idle/cindervolt.gif",
+    "/images/pokemon/idle/solpyrax.gif",
+  ],
+  Aquavex: [
+    "/images/pokemon/idle/aquavex.gif",
+    "/images/pokemon/idle/rivucrest.gif",
+    "/images/pokemon/idle/tiderion.gif",
+  ],
+  Thornyx: [
+    "/images/pokemon/idle/thornyx.gif",
+    "/images/pokemon/idle/briarthorn.gif",
+    "/images/pokemon/idle/verdantyr.gif",
+  ],
 };
 
 const evolutionGifs: Record<
@@ -45,7 +66,10 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
 
   const isEvolution = celebration.kind === "evolution";
 
-  const pokemonImage = `/images/pokemon/${currentPokemon.name.toLowerCase()}.png`;
+  const currentStageIndex = celebration.evolutionStage - 1;
+
+  const pokemonImage =
+    idleGifs[celebration.pokemonName][currentStageIndex as 0 | 1 | 2];
 
   const transitionIndex =
     celebration.evolutionStage === celebration.previousEvolutionStage + 1
@@ -96,7 +120,7 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
             <picture className="relative h-48 w-48">
               <source
                 media="(prefers-reduced-motion: reduce)"
-                srcSet={pokemonImage}
+                srcSet={`/images/pokemon/${currentPokemon.name.toLowerCase()}.png`}
               />
 
               <Image
@@ -109,7 +133,7 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
                 width={190}
                 height={190}
                 priority
-                unoptimized={Boolean(evolutionGif)}
+                unoptimized
                 className="relative h-48 w-48 object-contain drop-shadow-[0_12px_25px_rgba(214,168,75,0.18)]"
               />
             </picture>

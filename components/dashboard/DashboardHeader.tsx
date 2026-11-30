@@ -10,16 +10,30 @@ type DashboardHeaderProps = {
   activePage:
     | "dashboard"
     | "debug-lab"
-    | "history"
     | "challenges"
-    | "milestones";
+    | "daily-quests"
+    | "milestones"
+    | "achievements"
+    | "stats"
+    | "history";
 };
 
 const navigation = [
   { label: "Dashboard", href: "/dashboard", key: "dashboard" },
   { label: "Debug Lab", href: "/dashboard/debug-lab", key: "debug-lab" },
   { label: "Challenges", href: "/dashboard/challenges", key: "challenges" },
+  {
+    label: "Daily Quests",
+    href: "/dashboard/daily-quests",
+    key: "daily-quests",
+  },
   { label: "Milestones", href: "/dashboard/milestones", key: "milestones" },
+  {
+    label: "Achievements",
+    href: "/dashboard/achievements",
+    key: "achievements",
+  },
+  { label: "Developer Stats", href: "/dashboard/stats", key: "stats" },
   { label: "History", href: "/dashboard/history", key: "history" },
 ] as const;
 

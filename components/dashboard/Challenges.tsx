@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ProgressCelebration from "@/components/dashboard/ProgressCelebration";
-import { useProgressCelebration } from "@/components/dashboard/useProgressCelebration";
+import { useProgressCelebration } from "@/hooks/useProgressCelebration";
 
 type Language = "javascript" | "typescript" | "python";
 type Difficulty = "beginner" | "intermediate" | "advanced";

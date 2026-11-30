@@ -62,3 +62,10 @@ export const challengeRateLimits = {
     Ratelimit.slidingWindow(15, "15 m"),
   ),
 };
+
+export const dailyQuestRateLimits = {
+  claim: createAuthLimiter(
+    "pokedev:daily-quest:claim",
+    Ratelimit.slidingWindow(10, "15 m"),
+  ),
+};

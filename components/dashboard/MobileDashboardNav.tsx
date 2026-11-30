@@ -22,10 +22,28 @@ const navigation = [
     symbol: "⚡",
   },
   {
+    label: "Daily Quests",
+    href: "/dashboard/daily-quests",
+    key: "daily-quests",
+    symbol: "🎯",
+  },
+  {
     label: "Milestones",
     href: "/dashboard/milestones",
     key: "milestones",
     symbol: "✦",
+  },
+  {
+    label: "Achievements",
+    href: "/dashboard/achievements",
+    key: "achievements",
+    symbol: "🏆",
+  },
+  {
+    label: "Developer Stats",
+    href: "/dashboard/stats",
+    key: "stats",
+    symbol: "📊",
   },
   { label: "History", href: "/dashboard/history", key: "history", symbol: "◷" },
 ];

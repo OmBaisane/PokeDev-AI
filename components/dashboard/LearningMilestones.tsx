@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ProgressCelebration from "@/components/dashboard/ProgressCelebration";
-import { useProgressCelebration } from "@/components/dashboard/useProgressCelebration";
+import { useProgressCelebration } from "@/hooks/useProgressCelebration";
 
 type Milestone = {
   id: string;
