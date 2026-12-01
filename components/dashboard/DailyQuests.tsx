@@ -149,7 +149,23 @@ export default function DailyQuests() {
     }
   }
 
-  const completedCount = data?.completedQuests ?? 0;
+  const quests = data?.quests ?? [];
+
+  const claimedCount = quests.filter((quest) => quest.claimed).length;
+
+  const completedCount = quests.filter((quest) => quest.completed).length;
+
+  const pendingQuests = quests.filter(
+    (quest) => quest.completed && !quest.claimed,
+  );
+
+  const pendingCount = pendingQuests.length;
+
+  const pendingXp = pendingQuests.reduce(
+    (total, quest) => total + quest.rewardXp,
+    0,
+  );
+
   const totalQuests = data?.totalQuests ?? 0;
 
   const completionPercentage =
@@ -176,9 +192,9 @@ export default function DailyQuests() {
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <div className="rounded-2xl border border-white/[0.07] bg-black/20 p-4">
-              <p className="text-xs text-white/40">Quests claimed</p>
+              <p className="text-xs text-white/40">Rewards claimed</p>
               <p className="mt-2 text-2xl font-bold text-white">
-                {loading ? "—" : `${completedCount}/${totalQuests}`}
+                {loading ? "—" : `${claimedCount}/${totalQuests}`}
               </p>
             </div>
 
@@ -200,7 +216,7 @@ export default function DailyQuests() {
           <div className="mt-7">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-semibold text-white/55">
-                Daily quest completion
+                Quest completion
               </span>
               <span className="font-bold text-[#E6BD69]">
                 {loading ? "—" : `${Math.round(completionPercentage)}%`}
@@ -222,6 +238,48 @@ export default function DailyQuests() {
           )}
         </div>
       </div>
+
+      {!loading && pendingCount > 0 && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="relative overflow-hidden rounded-2xl border border-[#D6A84B]/30 bg-[#D6A84B]/[0.07] p-5 sm:p-6"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D6A84B]/10 text-xl">
+                🎁
+              </div>
+
+              <div>
+                <p className="font-bold text-[#E6BD69]">
+                  Your rewards are ready!
+                </p>
+
+                <p className="mt-1 text-sm leading-5 text-white/55">
+                  You have {pendingCount} completed{" "}
+                  {pendingCount === 1 ? "quest" : "quests"} waiting to be
+                  claimed.
+                </p>
+
+                <p className="mt-2 text-sm font-bold text-white">
+                  +{pendingXp} XP available to claim
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="#quest-board"
+              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#D6A84B] px-5 py-3 text-xs font-bold text-[#15120B] transition hover:bg-[#E6BD69]"
+            >
+              Claim your rewards
+              <span className="ml-2" aria-hidden="true">
+                ↓
+              </span>
+            </a>
+          </div>
+        </div>
+      )}
 
       {feedback && (
         <div
@@ -249,7 +307,10 @@ export default function DailyQuests() {
         </div>
       )}
 
-      <div className="flex items-end justify-between gap-4">
+      <div
+        id="quest-board"
+        className="flex scroll-mt-24 items-end justify-between gap-4"
+      >
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
             Daily progression
@@ -257,6 +318,11 @@ export default function DailyQuests() {
           <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
             Today&apos;s Quest Board
           </h2>
+          {!loading && (
+            <p className="mt-1 text-xs text-white/35">
+              {claimedCount} claimed · {pendingCount} ready to claim
+            </p>
+          )}
         </div>
 
         <span className="shrink-0 text-xs text-white/35">

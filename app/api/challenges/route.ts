@@ -6,6 +6,9 @@ import { challengeBank } from "@/lib/challenges/bank";
 import { challengeRateLimits } from "@/lib/auth/rate-limit";
 import { awardProgressionXp } from "@/lib/progression/reward-service";
 
+import { ProgressEvent } from "@/models/ProgressEvent";
+import { connectToDatabase } from "@/lib/db/mongoose";
+
 const MAX_BODY_SIZE = 8 * 1024;
 
 const submissionSchema = z.object({
@@ -19,22 +22,51 @@ function jsonError(message: string, status: number, headers?: HeadersInit) {
 
 export async function GET() {
   try {
-    await requireVerifiedUser();
+    const user = await requireVerifiedUser();
 
-    const challenges = challengeBank.map(
-      ({ id, language, difficulty, title, type, prompt, code, options }) => ({
-        id,
-        language,
-        difficulty,
-        title,
-        type,
-        prompt,
-        code,
-        options,
-      }),
+    await connectToDatabase();
+
+    const [completedEvents, challenges] = await Promise.all([
+      ProgressEvent.find({
+        userId: user.id,
+        sourceType: "challenge",
+      })
+        .select("sourceId -_id")
+        .lean(),
+
+      Promise.resolve(
+        challengeBank.map(
+          ({
+            id,
+            language,
+            difficulty,
+            title,
+            type,
+            prompt,
+            code,
+            options,
+          }) => ({
+            id,
+            language,
+            difficulty,
+            title,
+            type,
+            prompt,
+            code,
+            options,
+          }),
+        ),
+      ),
+    ]);
+
+    const completedChallengeIds = completedEvents.map(
+      (event) => event.sourceId,
     );
 
-    return NextResponse.json({ challenges });
+    return NextResponse.json({
+      challenges,
+      completedChallengeIds,
+    });
   } catch {
     return jsonError("Unable to load challenges.", 401);
   }

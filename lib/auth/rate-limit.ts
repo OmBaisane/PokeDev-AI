@@ -59,7 +59,7 @@ export const aiRateLimits = {
 export const challengeRateLimits = {
   submit: createAuthLimiter(
     "pokedev:challenge:submit",
-    Ratelimit.slidingWindow(15, "15 m"),
+    Ratelimit.slidingWindow(20, "15 m"),
   ),
 };
 

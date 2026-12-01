@@ -32,6 +32,7 @@ type SubmissionResult = {
   previousEvolutionStage?: number;
   error?: string;
   message?: string;
+  status?: number;
 };
 
 const languageLabels: Record<Language, string> = {
@@ -46,8 +47,26 @@ const difficultyLabels: Record<Difficulty, string> = {
   advanced: "Advanced",
 };
 
+function shuffleChallenges(items: Challenge[]) {
+  const shuffled = [...items];
+
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+
+    [shuffled[index], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[index],
+    ];
+  }
+
+  return shuffled;
+}
+
 export default function Challenges() {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [completedChallengeIds, setCompletedChallengeIds] = useState<string[]>(
+    [],
+  );
   const [language, setLanguage] = useState<"all" | Language>("all");
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -64,7 +83,9 @@ export default function Challenges() {
 
     async function loadChallenges() {
       try {
-        const response = await fetch("/api/challenges");
+        const response = await fetch("/api/challenges", {
+          cache: "no-store",
+        });
         const data = await response.json();
 
         if (!response.ok) {
@@ -73,6 +94,7 @@ export default function Challenges() {
 
         if (active) {
           setChallenges(data.challenges);
+          setCompletedChallengeIds(data.completedChallengeIds ?? []);
         }
       } catch (error) {
         if (active) {
@@ -106,10 +128,34 @@ export default function Challenges() {
     [challenges, language, difficulty],
   );
 
+  const completedCount = completedChallengeIds.length;
+  const remainingCount = Math.max(challenges.length - completedCount, 0);
+
+  function isChallengeCompleted(challengeId: string) {
+    return (
+      completedChallengeIds.includes(challengeId) ||
+      results[challengeId]?.correct === true
+    );
+  }
+
+  function shuffleAvailableChallenges() {
+    setChallenges((current) => {
+      const available = shuffleChallenges(
+        current.filter((challenge) => !isChallengeCompleted(challenge.id)),
+      );
+
+      const completed = current.filter((challenge) =>
+        isChallengeCompleted(challenge.id),
+      );
+
+      return [...available, ...completed];
+    });
+  }
+
   async function submitAnswer(challenge: Challenge) {
     const answer = answers[challenge.id];
 
-    if (!answer || submitting) {
+    if (!answer || submitting || isChallengeCompleted(challenge.id)) {
       return;
     }
 
@@ -135,9 +181,18 @@ export default function Challenges() {
       const data: SubmissionResult = await response.json();
 
       if (response.ok || response.status === 409) {
+        if (data.correct) {
+          setCompletedChallengeIds((current) =>
+            current.includes(challenge.id)
+              ? current
+              : [...current, challenge.id],
+          );
+        }
+
         if (response.ok && data.correct && !data.alreadyCompleted) {
           showProgressCelebration(data);
         }
+
         setResults((current) => ({
           ...current,
           [challenge.id]: data,
@@ -146,8 +201,9 @@ export default function Challenges() {
         setResults((current) => ({
           ...current,
           [challenge.id]: {
-            correct: false,
-            error: data.error || "Incorrect answer. Try again.",
+            correct: response.status === 400 ? false : undefined,
+            status: response.status,
+            error: data.error || "Unable to submit your answer.",
           },
         }));
       }
@@ -165,20 +221,82 @@ export default function Challenges() {
 
   return (
     <section>
-      <div className="mb-8 flex flex-col gap-5 rounded-2xl border border-[#D6A84B]/15 bg-[#111113] p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
-            Practice arena
-          </p>
-          <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
-            Choose your next challenge
-          </h2>
-          <p className="mt-2 text-sm text-white/45">
-            Learn by solving problems, one challenge at a time.
-          </p>
+      <div className="mb-8 rounded-2xl border border-[#D6A84B]/15 bg-[#111113] p-5 sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
+              Practice arena
+            </p>
+            <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
+              Choose your next challenge
+            </h2>
+            <p className="mt-2 text-sm text-white/45">
+              Learn by solving problems, one challenge at a time.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={shuffleAvailableChallenges}
+            disabled={remainingCount < 2}
+            className="rounded-xl border border-[#D6A84B]/25 bg-[#D6A84B]/[0.07] px-4 py-3 text-xs font-bold text-[#E6BD69] transition hover:bg-[#D6A84B]/[0.14] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span aria-hidden="true">↻ </span>
+            Shuffle challenges
+          </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:min-w-80">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-white/[0.07] bg-white/2 p-4">
+            <p className="text-xs text-white/45">Total challenges</p>
+            <p className="mt-2 text-2xl font-bold text-white">
+              {challenges.length}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/4 p-4">
+            <p className="text-xs text-white/45">Completed</p>
+            <p className="mt-2 text-2xl font-bold text-emerald-300">
+              {completedCount}
+            </p>
+          </div>
+
+          <div className="col-span-2 rounded-xl border border-[#D6A84B]/15 bg-[#D6A84B]/4 p-4 sm:col-span-1">
+            <p className="text-xs text-white/45">Remaining</p>
+            <p className="mt-2 text-2xl font-bold text-[#E6BD69]">
+              {remainingCount}
+            </p>
+          </div>
+        </div>
+
+        {challenges.length > 0 && (
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="text-white/45">Your progress</span>
+              <span className="font-semibold text-[#E6BD69]">
+                {Math.round((completedCount / challenges.length) * 100)}%
+              </span>
+            </div>
+
+            <div
+              className="h-2 overflow-hidden rounded-full bg-white/[0.07]"
+              role="progressbar"
+              aria-label="Challenge completion progress"
+              aria-valuemin={0}
+              aria-valuemax={challenges.length}
+              aria-valuenow={completedCount}
+            >
+              <div
+                className="h-full rounded-full bg-[#D6A84B] transition-all duration-500"
+                style={{
+                  width: `${(completedCount / challenges.length) * 100}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <label className="text-xs text-white/45">
             Language
             <select
@@ -231,11 +349,18 @@ export default function Challenges() {
         </p>
       )}
 
+      {!loading && !loadError && filteredChallenges.length > 0 && (
+        <div className="mb-4 flex items-center justify-between text-xs text-white/40">
+          <span>{filteredChallenges.length} challenges shown</span>
+          <span>Completed challenges appear last</span>
+        </div>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-2">
         {filteredChallenges.map((challenge, index) => {
           const result = results[challenge.id];
           const isSubmitting = submitting === challenge.id;
-          const completed = result?.correct === true;
+          const completed = isChallengeCompleted(challenge.id);
 
           const xpReward = {
             beginner: 25,
@@ -246,17 +371,26 @@ export default function Challenges() {
           return (
             <article
               key={challenge.id}
-              className="rounded-2xl border border-white/10 bg-[#111113] p-5 sm:p-6"
+              className={`rounded-2xl border bg-[#111113] p-5 transition sm:p-6 ${
+                completed ? "border-emerald-400/20" : "border-white/10"
+              }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D6A84B]">
                   Challenge {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {completed && (
+                    <span className="rounded-full border border-emerald-400/20 bg-emerald-400/8 px-3 py-1 text-[10px] font-bold text-emerald-300">
+                      ✓ Completed
+                    </span>
+                  )}
+
                   <span className="rounded-full border border-white/10 px-3 py-1 text-[10px] font-semibold text-white/55">
                     {languageLabels[challenge.language]}
                   </span>
+
                   <span className="rounded-full border border-[#D6A84B]/20 bg-[#D6A84B]/6 px-3 py-1 text-[10px] font-semibold text-[#E6BD69]">
                     {difficultyLabels[challenge.difficulty]}
                   </span>
@@ -282,11 +416,15 @@ export default function Challenges() {
                   return (
                     <label
                       key={option}
-                      className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                      className={`flex items-start gap-3 rounded-xl border p-3 text-sm transition ${
                         selected
                           ? "border-[#D6A84B]/50 bg-[#D6A84B]/[0.07] text-white"
                           : "border-white/[0.07] bg-white/1.5 text-white/65 hover:border-white/20"
-                      } ${completed ? "cursor-default" : ""}`}
+                      } ${
+                        completed
+                          ? "cursor-default opacity-70"
+                          : "cursor-pointer"
+                      }`}
                     >
                       <input
                         type="radio"
@@ -302,6 +440,7 @@ export default function Challenges() {
                         }
                         className="mt-0.5 accent-[#D6A84B]"
                       />
+
                       <span className="min-w-0 wrap-break-word">
                         <span className="mr-2 text-xs text-white/30">
                           {String.fromCharCode(65 + optionIndex)}.
@@ -338,7 +477,9 @@ export default function Challenges() {
                   className={`mt-5 rounded-xl border p-4 ${
                     result.correct
                       ? "border-emerald-400/20 bg-emerald-400/5"
-                      : "border-red-400/20 bg-red-400/5"
+                      : result.status && result.status !== 400
+                        ? "border-amber-400/20 bg-amber-400/5"
+                        : "border-red-400/20 bg-red-400/5"
                   }`}
                 >
                   <p
@@ -350,7 +491,13 @@ export default function Challenges() {
                       ? "Already completed"
                       : result.correct
                         ? `Correct! +${result.xpAwarded ?? 0} XP`
-                        : "Not quite. Try again."}
+                        : result.status === 429
+                          ? "Submission limit reached"
+                          : result.status === 503
+                            ? "Service temporarily unavailable"
+                            : result.status && result.status !== 400
+                              ? "Submission failed"
+                              : "Not quite. Try again."}
                   </p>
 
                   {result.error && (

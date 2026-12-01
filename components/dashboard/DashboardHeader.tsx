@@ -5,6 +5,7 @@ import { logoutAction } from "@/app/actions/logout";
 import ThemeSwitcher from "@/components/dashboard/ThemeSwitcher";
 import MobileDashboardNav from "@/components/dashboard/MobileDashboardNav";
 import DesktopDashboardNav from "@/components/dashboard/DesktopDashboardNav";
+import QuestRewardIndicator from "@/components/dashboard/QuestRewardIndicator";
 
 type DashboardHeaderProps = {
   userName: string;
@@ -60,6 +61,8 @@ export default function DashboardHeader({
               </p>
               <p className="text-[10px] text-white/35">Developer Trainer</p>
             </div>
+
+            <QuestRewardIndicator />
 
             <ThemeSwitcher />
 
