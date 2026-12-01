@@ -32,17 +32,20 @@ export default function SiteFooter() {
           <Link href="#features" className="transition hover:text-[#E6BD69]">
             Features
           </Link>
-
           <Link href="#companions" className="transition hover:text-[#E6BD69]">
             Companions
           </Link>
-
           <Link href="#about" className="transition hover:text-[#E6BD69]">
             About
           </Link>
-
           <Link href="/login" className="transition hover:text-[#E6BD69]">
             Log in
+          </Link>
+          <Link href="/privacy" className="transition hover:text-[#E6BD69]">
+            Privacy
+          </Link>
+          <Link href="/terms" className="transition hover:text-[#E6BD69]">
+            Terms
           </Link>
         </nav>
 

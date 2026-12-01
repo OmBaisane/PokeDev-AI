@@ -39,7 +39,7 @@ export default function CompanionsSection() {
     <section
       id="companions"
       aria-labelledby="companions-title"
-      className="relative mx-auto w-full max-w-7xl scroll-mt-8 px-5 py-24 sm:px-8 lg:px-12 lg:py-32"
+      className="relative mx-auto w-full max-w-7xl scroll-mt-20 px-5 pb-20 pt-8 sm:px-8 lg:px-12 lg:pb-24 lg:pt-10"
     >
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold tracking-[0.2em] text-[#D6A84B] sm:text-sm">
@@ -60,7 +60,7 @@ export default function CompanionsSection() {
         </p>
       </div>
 
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
         {companions.map((companion) => (
           <article
             key={companion.name}

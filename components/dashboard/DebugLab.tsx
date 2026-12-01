@@ -227,6 +227,12 @@ export default function DebugLab() {
               placeholder="What were you trying to achieve? When does the issue occur?"
               className={`${fieldClassName} resize-y leading-6`}
             />
+
+            <p className="mt-2 text-xs leading-5 text-white/35">
+              Add what you expected to happen, what actually happened, and any
+              steps that reproduce the issue. This helps the AI understand the
+              problem more clearly.
+            </p>
           </div>
 
           <div className="flex gap-3 rounded-xl border border-[#D6A84B]/15 bg-[#D6A84B]/4.5 p-4">
@@ -285,7 +291,7 @@ export default function DebugLab() {
 
       <section className="rounded-[1.75rem] border border-white/8 bg-[#111113] p-5 shadow-[0_20px_70px_rgba(0,0,0,0.18)] sm:p-7">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#D6A84B]">
+          <p className="element-secondary-text text-[10px] font-bold uppercase tracking-[0.25em]">
             AI analysis
           </p>
 
@@ -296,8 +302,10 @@ export default function DebugLab() {
 
         {!result && !isLoading && (
           <div className="mt-7 flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#0B0B0D]/50 px-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D6A84B]/15 bg-[#D6A84B]/6 text-3xl">
-              <span aria-hidden="true">⌕</span>
+            <div className="element-secondary-surface flex h-16 w-16 items-center justify-center rounded-2xl border text-3xl">
+              <span className="element-secondary-text" aria-hidden="true">
+                ⌕
+              </span>
             </div>
 
             <h3 className="mt-5 font-semibold text-white/80">
@@ -379,8 +387,8 @@ export default function DebugLab() {
               </div>
             )}
 
-            <div className="rounded-xl border border-[#D6A84B]/20 bg-[#D6A84B]/5 p-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
+            <div className="element-secondary-surface rounded-xl border p-4">
+              <p className="element-secondary-text text-[10px] font-bold uppercase tracking-[0.2em]">
                 Summary
               </p>
 
@@ -406,7 +414,7 @@ export default function DebugLab() {
                     key={index}
                     className="flex gap-3 text-sm leading-6 text-white/50"
                   >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D6A84B]" />
+                    <span className="element-secondary-dot mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
                     {item}
                   </li>
                 ))}

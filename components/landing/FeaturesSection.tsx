@@ -33,7 +33,7 @@ export default function FeaturesSection() {
     <section
       id="features"
       aria-labelledby="features-title"
-      className="relative mx-auto w-full max-w-7xl scroll-mt-8 px-5 py-24 sm:px-8 lg:px-12 lg:py-32"
+      className="relative mx-auto w-full max-w-7xl scroll-mt-20 px-5 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24 lg:pt-8"
     >
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
@@ -66,7 +66,7 @@ export default function FeaturesSection() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#D6A84B][0.035] blur-3xl transition duration-300 group-hover:bg-[#D6A84B]/9"
+              className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#D6A84B]/[0.035] blur-3xl transition duration-300 group-hover:bg-[#D6A84B]/9"
             />
 
             <div className="relative flex items-center justify-between">

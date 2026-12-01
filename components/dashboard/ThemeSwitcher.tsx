@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const themes = [
   { value: "auto", label: "Auto" },
-  { value: "gold", label: "Obsidian Gold" },
+  { value: "gold", label: "Obsidian Aurora Gold" },
   { value: "fire", label: "Fire" },
   { value: "water", label: "Water" },
   { value: "grass", label: "Grass" },

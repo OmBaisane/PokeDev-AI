@@ -22,13 +22,21 @@ export default function LoginForm() {
       password: formData.get("password"),
     };
 
-    startTransition(async () => {
-      const result = await loginUser(input);
-      setMessage(result.message);
+    setMessage("");
 
-      if (result.success) {
-        router.push("/dashboard");
-        router.refresh();
+    startTransition(async () => {
+      try {
+        const result = await loginUser(input);
+
+        if (result.success) {
+          router.replace("/dashboard");
+          router.refresh();
+          return;
+        }
+
+        setMessage(result.message);
+      } catch {
+        setMessage("Unable to log in. Please try again.");
       }
     });
   }
@@ -98,7 +106,8 @@ export default function LoginForm() {
                 maxLength={254}
                 required
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/10 bg-[#0B0B0D] px-4 py-3.5 text-sm text-[#F5F2E9] outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#D6A84B]/60 focus:ring-2 focus:ring-[#D6A84B]/10"
+                disabled={isPending}
+                className="w-full rounded-xl border border-white/10 bg-[#0B0B0D] px-4 py-3.5 text-sm text-[#F5F2E9] outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#D6A84B]/60 focus:ring-2 focus:ring-[#D6A84B]/10 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
 
@@ -118,7 +127,8 @@ export default function LoginForm() {
                 maxLength={128}
                 required
                 placeholder="Enter your password"
-                className="w-full rounded-xl border border-white/10 bg-[#0B0B0D] px-4 py-3.5 text-sm text-[#F5F2E9] outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#D6A84B]/60 focus:ring-2 focus:ring-[#D6A84B]/10"
+                disabled={isPending}
+                className="w-full rounded-xl border border-white/10 bg-[#0B0B0D] px-4 py-3.5 text-sm text-[#F5F2E9] outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#D6A84B]/60 focus:ring-2 focus:ring-[#D6A84B]/10 disabled:cursor-not-allowed disabled:opacity-60"
               />
 
               <div className="mt-3 text-right">
@@ -133,8 +143,9 @@ export default function LoginForm() {
 
             {message && (
               <p
-                role="status"
-                className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-300"
+                role="alert"
+                aria-live="assertive"
+                className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm leading-6 text-red-300"
               >
                 {message}
               </p>

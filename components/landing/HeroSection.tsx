@@ -5,7 +5,7 @@ export default function HeroSection() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative mx-auto grid min-h-[calc(90vh-73px)] w-full max-w-7xl items-center gap-12 overflow-hidden px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.9fr_1.1fr] md:gap-8 md:py-24 lg:gap-12 lg:px-12"
+      className="relative mx-auto grid min-h-[calc(85vh-73px)] w-full max-w-7xl items-center gap-10 overflow-hidden px-5 py-12 sm:px-8 sm:py-14 md:grid-cols-[0.9fr_1.1fr] md:gap-8 md:py-16 lg:gap-12 lg:px-12"
     >
       <div className="relative z-10 max-w-2xl">
         <div className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-[#D6A84B]/20 bg-[#D6A84B]/[0.07] px-4 py-2 text-xs font-semibold tracking-[0.12em] text-[#E6BD69] sm:text-sm">

@@ -5,7 +5,7 @@ export default function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-title"
-      className="relative scroll-mt-8 px-5 pb-28 pt-12 sm:px-8 lg:px-12 lg:pb-36"
+      className="relative scroll-mt-20 px-5 pb-20 pt-6 sm:px-8 lg:px-12 lg:pb-24 lg:pt-8"
     >
       <div className="relative mx-auto max-w-7xl overflow-hidden rounded-4xl border border-[#D6A84B]/20 bg-[#111113] px-7 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
         <div

@@ -219,11 +219,11 @@ export default function AnalysisDetail({ id }: AnalysisDetailProps) {
         </p>
       )}
 
-      <section className="rounded-2xl border border-[#D6A84B]/20 bg-linear-to-br from-[#D6A84B]/9 to-transparent p-5 sm:p-7">
+      <section className="element-secondary-surface rounded-2xl border p-5 sm:p-7">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#D6A84B]" />
+          <span className="element-secondary-dot h-2 w-2 rounded-full" />
 
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E6BD69]">
+          <p className="element-secondary-text text-xs font-bold uppercase tracking-[0.2em]">
             Analysis summary
           </p>
         </div>
@@ -250,7 +250,7 @@ export default function AnalysisDetail({ id }: AnalysisDetailProps) {
               key={index}
               className="flex gap-3 text-sm leading-7 text-[#A1A1AA]"
             >
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D6A84B]" />
+              <span className="element-secondary-dot mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
               <span>{item}</span>
             </li>
           ))}

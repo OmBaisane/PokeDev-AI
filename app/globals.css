@@ -3,7 +3,7 @@
 :root {
   color-scheme: dark;
 
-  --background: #0b0b10;
+  --background: #0b0b0d;
   --foreground: #f7f5f0;
   --muted: #a6a6b0;
 
@@ -85,6 +85,10 @@ select:focus-visible {
 
 img {
   max-width: 100%;
+}
+
+textarea {
+  resize: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -204,68 +208,88 @@ img {
 }
 
 /* PokeDev AI — dashboard elemental themes */
+
 html[data-element-theme] {
   --element-accent: #d6a84b;
   --element-highlight: #e6bd69;
+  --element-secondary: #c6a8ff;
   --element-soft: rgb(214 168 75 / 9%);
   --element-border: rgb(214 168 75 / 25%);
+  --element-secondary-soft: rgb(198 168 255 / 7%);
+  --element-secondary-border: rgb(198 168 255 / 25%);
 }
 
 html[data-element-theme="fire"] {
   --element-accent: #dc3545;
   --element-highlight: #ff8a96;
+  --element-secondary: #ffb0b8;
   --element-soft: rgb(220 53 69 / 9%);
   --element-border: rgb(220 53 69 / 28%);
+  --element-secondary-soft: rgb(255 176 184 / 7%);
+  --element-secondary-border: rgb(255 176 184 / 25%);
 }
 
 html[data-element-theme="water"] {
   --element-accent: #2563eb;
   --element-highlight: #8bb7ff;
+  --element-secondary: #a9caff;
   --element-soft: rgb(37 99 235 / 10%);
   --element-border: rgb(37 99 235 / 28%);
+  --element-secondary-soft: rgb(169 202 255 / 7%);
+  --element-secondary-border: rgb(169 202 255 / 25%);
 }
 
 html[data-element-theme="grass"] {
   --element-accent: #22a058;
   --element-highlight: #86d6a3;
+  --element-secondary: #a5e6bb;
   --element-soft: rgb(34 160 88 / 10%);
   --element-border: rgb(34 160 88 / 28%);
+  --element-secondary-soft: rgb(165 230 187 / 7%);
+  --element-secondary-border: rgb(165 230 187 / 25%);
 }
 
-/* Gold text accents */
+/* Primary elemental text accents */
+
 html[data-element-theme] [class*="text-[#D6A84B]"],
 html[data-element-theme] [class*="text-[#E6BD69]"] {
   color: var(--element-highlight) !important;
 }
 
-/* Solid accent backgrounds: primary buttons and controls */
+/* Solid primary accent backgrounds */
+
 html[data-element-theme] [class~="bg-[#D6A84B]"] {
   background-color: var(--element-accent) !important;
 }
 
-/* Soft accent backgrounds */
+/* Soft primary accent backgrounds */
+
 html[data-element-theme] [class*="bg-[#D6A84B]/"],
 html[data-element-theme] [class*="bg-[#E6BD69]/"] {
   background-color: var(--element-soft) !important;
 }
 
-/* Accent borders */
+/* Primary accent borders */
+
 html[data-element-theme] [class*="border-[#D6A84B]"],
 html[data-element-theme] [class*="border-[#E6BD69]"] {
   border-color: var(--element-border) !important;
 }
 
-/* Hover states */
+/* Primary accent hover states */
+
 html[data-element-theme] [class*="hover:bg-[#E6BD69]"]:hover {
   background-color: var(--element-highlight) !important;
 }
 
 /* Radio controls */
+
 html[data-element-theme] [class*="accent-[#D6A84B]"] {
   accent-color: var(--element-accent) !important;
 }
 
-/* Progress indicators */
+/* Progress gradients */
+
 html[data-element-theme] [class*="from-[#D6A84B]"] {
   --tw-gradient-from: var(--element-accent) var(--tw-gradient-from-position) !important;
 }
@@ -275,6 +299,22 @@ html[data-element-theme] [class*="to-[#E6BD69]"] {
 }
 
 /* Keyboard focus */
+
 html[data-element-theme] [class*="focus:border-[#D6A84B]"]:focus {
   border-color: var(--element-accent) !important;
+}
+
+/* Secondary elemental accents: Lavender / Rose / Light Blue / Light Green */
+
+.element-secondary-text {
+  color: var(--element-secondary);
+}
+
+.element-secondary-surface {
+  border-color: var(--element-secondary-border);
+  background-color: var(--element-secondary-soft);
+}
+
+.element-secondary-dot {
+  background-color: var(--element-secondary);
 }
