@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | PokeDev AI",
-  description: "Privacy information for the PokeDev AI portfolio project.",
-  robots: { index: false, follow: true },
+  title: "Privacy Policy",
+  description:
+    "Learn how PokeDev AI handles account information, submitted code, AI analysis, and application data.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 const sections = [
@@ -21,7 +28,7 @@ const sections = [
   {
     title: "Storage and Services",
     content:
-      "The project uses MongoDB for application data, Groq for AI-powered analysis, and Resend for transactional emails such as account verification and password reset messages.",
+      "The project uses MongoDB for application data, Groq for AI-powered analysis, and Upstash Redis for rate limiting. PokeDev AI does not currently provide account verification or password-reset emails.",
   },
   {
     title: "Account and Analysis Data",
@@ -38,10 +45,6 @@ const sections = [
     content:
       "PokeDev AI is a portfolio and educational project. Its features and data practices may change as the project evolves.",
   },
-  {
-    title: "Contact",
-    content: "For questions about this policy, contact: support@example.com.",
-  },
 ];
 
 export default function PrivacyPage() {
@@ -55,12 +58,15 @@ export default function PrivacyPage() {
         <p className="mt-10 text-xs font-semibold uppercase tracking-[0.25em] text-[#D6A84B]">
           PokeDev AI
         </p>
+
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
           Privacy Policy
         </h1>
+
         <p className="mt-4 text-sm text-white/40">
-          Last updated: December 1, 2026
+          Last updated: December 2, 2026
         </p>
+
         <p className="mt-8 leading-7 text-white/65">
           This policy explains how information is handled when you use PokeDev
           AI, a developer learning and AI debugging portfolio project.
@@ -75,6 +81,23 @@ export default function PrivacyPage() {
               <p className="mt-3 leading-7 text-white/60">{section.content}</p>
             </section>
           ))}
+
+          <section>
+            <h2 className="text-xl font-semibold text-[#E6BD69]">Contact</h2>
+            <p className="mt-3 leading-7 text-white/60">
+              For project-related questions, privacy concerns, or feedback, you
+              can contact the project maintainer through the{" "}
+              <a
+                href="https://github.com/OmBaisane/PokeDev-AI/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#D6A84B] underline underline-offset-4 hover:text-[#E6BD69]"
+              >
+                PokeDev AI GitHub Issues page
+              </a>
+              .
+            </p>
+          </section>
         </div>
       </div>
     </main>

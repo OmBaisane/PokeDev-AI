@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 import { challengeBank } from "@/lib/challenges/bank";
 import { challengeRateLimits } from "@/lib/auth/rate-limit";
 import { awardProgressionXp } from "@/lib/progression/reward-service";
@@ -22,7 +22,7 @@ function jsonError(message: string, status: number, headers?: HeadersInit) {
 
 export async function GET() {
   try {
-    const user = await requireVerifiedUser();
+    const user = await requireUser();
 
     await connectToDatabase();
 
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   let user;
 
   try {
-    user = await requireVerifiedUser();
+    user = await requireUser();
   } catch {
     return jsonError("Authentication required.", 401);
   }

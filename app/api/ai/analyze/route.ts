@@ -36,22 +36,53 @@ export async function POST(request: NextRequest) {
     return jsonError("Authentication required.", 401);
   }
 
-  if (!user.emailVerifiedAt) {
-    return jsonError("Please verify your email before using AI analysis.", 403);
+  // Read the request stream with a strict size limit.
+  const reader = request.body?.getReader();
+
+  if (!reader) {
+    return jsonError("Request body is required.", 400);
   }
 
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) break;
+
+      totalBytes += value.byteLength;
+
+      if (totalBytes > MAX_BODY_SIZE) {
+        await reader.cancel().catch(() => undefined);
+        return jsonError("Request body is too large.", 413);
+      }
+
+      chunks.push(value);
+    }
+  } catch {
+    return jsonError("Unable to read request body.", 400);
+  } finally {
+    reader.releaseLock();
+  }
+
+  // Combine the chunks into one byte array.
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  // Decode UTF-8 strictly to reject malformed request bodies.
   let rawBody: string;
 
   try {
-    rawBody = await request.text();
+    rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
   } catch {
-    return jsonError("Unable to read request body.", 400);
-  }
-
-  const bodySize = new TextEncoder().encode(rawBody).byteLength;
-
-  if (bodySize > MAX_BODY_SIZE) {
-    return jsonError("Request body is too large.", 413);
+    return jsonError("Invalid request body encoding.", 400);
   }
 
   let parsedBody: unknown;
@@ -59,7 +90,7 @@ export async function POST(request: NextRequest) {
   try {
     parsedBody = JSON.parse(rawBody);
   } catch {
-    return jsonError("Invalid JSON request body.", 400);
+    return jsonError("Invalid JSON body.", 400);
   }
 
   const validation = debugAnalysisRequestSchema.safeParse(parsedBody);

@@ -35,7 +35,7 @@ export async function getCurrentUser() {
     isActive: true,
   })
     .select(
-      "_id name email role emailVerifiedAt selectedPokemon totalXp completedAnalyses completedChallenges completedMilestones pokemonProgress",
+      "_id name email role selectedPokemon totalXp completedAnalyses completedChallenges completedMilestones pokemonProgress",
     )
     .lean();
 
@@ -68,7 +68,6 @@ export async function getCurrentUser() {
     name: user.name,
     email: user.email,
     role: user.role,
-    emailVerifiedAt: user.emailVerifiedAt,
     selectedPokemon,
 
     totalXp: user.totalXp ?? 0,

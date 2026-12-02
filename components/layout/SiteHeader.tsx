@@ -135,7 +135,7 @@ export default function SiteHeader() {
                       key={item.label}
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      className="flex min-w-0 items-center gap-2 rounded-xl border border-white/5 bg-white/2px-3 py-3 text-xs font-semibold text-white/60 transition hover:border-[#D6A84B]/20 hover:bg-[#D6A84B]/10 hover:text-[#E6BD69]"
+                      className="flex min-w-0 items-center gap-2 rounded-xl border border-white/5 bg-white/2 px-3 py-3 text-xs font-semibold text-white/60 transition hover:border-[#D6A84B]/20 hover:bg-[#D6A84B]/10 hover:text-[#E6BD69]"
                     >
                       <span className="shrink-0 text-base">{item.symbol}</span>
                       <span className="truncate">{item.label}</span>

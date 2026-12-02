@@ -26,8 +26,8 @@ export default function DashboardHeader({
 }: DashboardHeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#0B0B0D]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-2 sm:px-8">
-        <div className="flex items-center gap-2 py-3 sm:justify-between sm:gap-3 sm:py-4">
+      <div className="mx-auto max-w-7xl px-3 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 py-3 sm:py-4">
           <Link
             href="/dashboard"
             className="flex shrink-0 items-center gap-1.5 sm:gap-2"
@@ -42,7 +42,7 @@ export default function DashboardHeader({
               className="h-7 w-7 shrink-0 object-contain sm:h-9 sm:w-9"
             />
 
-            <div className="min-w-0">
+            <div>
               <p className="whitespace-nowrap text-[13px] font-bold tracking-tight sm:text-lg">
                 PokeDev <span className="text-[#D6A84B]">AI</span>
               </p>
@@ -52,9 +52,13 @@ export default function DashboardHeader({
             </div>
           </Link>
 
-          <DesktopDashboardNav key={activePage} activePage={activePage} />
+          <DesktopDashboardNav activePage={activePage} />
 
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:ml-0 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center lg:hidden">
+            <MobileDashboardNav activePage={activePage} />
+          </div>
+
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-3 lg:ml-auto">
             <div className="hidden text-right sm:block">
               <p className="max-w-40 truncate text-sm font-semibold text-white/85">
                 {userName}
@@ -69,13 +73,11 @@ export default function DashboardHeader({
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="whitespace-nowrap rounded-lg border border-white/10 px-2 py-2 text-[10px] font-semibold text-white/65 transition hover:border-red-400/30 hover:bg-red-400/[0.07] hover:text-red-300 sm:rounded-xl sm:px-4 sm:text-sm"
+                className="whitespace-nowrap rounded-lg border border-white/10 px-2.5 py-2 text-[10px] font-semibold text-white/65 transition hover:border-red-400/30 hover:bg-red-400/[0.07] hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BD69] sm:rounded-xl sm:px-4 sm:text-sm"
               >
                 Log out
               </button>
             </form>
-
-            <MobileDashboardNav activePage={activePage} />
           </div>
         </div>
       </div>

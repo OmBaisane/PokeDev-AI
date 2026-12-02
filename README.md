@@ -109,14 +109,9 @@ Each starter has its own visual identity and evolution stages.
 
 - Argon2 password hashing
 - HTTP-only session cookies
-- Email verification
-- Password reset
+- Email-independent account registration and login
 - Zod request validation
 - Upstash Redis rate limiting
-
-### Email
-
-- Resend
 
 ## Project Structure
 
@@ -138,13 +133,16 @@ PokeDev-AI/
 ├── lib/
 │   ├── ai/
 │   ├── auth/
+│   ├── challenges/
 │   ├── db/
-│   ├── email/
-│   └── progression/
+│   ├── pokemon/
+│   ├── progression/
+│   └── validations/
 ├── models/
 ├── public/
+│   ├── branding/
 │   ├── images/
-│   └── ...
+│   └── app icons and metadata assets
 ├── .env.example
 ├── next.config.ts
 ├── package.json
@@ -160,7 +158,6 @@ Before running the project, make sure you have:
 - Node.js and npm installed.
 - A MongoDB database connection.
 - A Groq API key.
-- A Resend account and verified sender domain.
 - An Upstash Redis database.
 
 ### 1. Clone the Repository
@@ -189,10 +186,6 @@ MONGODB_URI="your_mongodb_atlas_connection_string"
 # Groq AI
 GROQ_API_KEY="your_groq_api_key"
 
-# Resend Email
-RESEND_API_KEY="your_resend_api_key"
-RESEND_FROM_EMAIL="PokeDev AI <noreply@your-verified-domain.com>"
-
 # Application URL
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
@@ -206,7 +199,6 @@ Replace all placeholder values with your actual credentials.
 **Important:**
 
 - Never commit `.env.local` or expose API keys.
-- Configure a verified sender domain in Resend.
 - Use your actual HTTPS application URL in production.
 - Configure all required environment variables in your deployment platform.
 
@@ -255,25 +247,25 @@ General deployment checklist:
 2. Configure all required environment variables.
 3. Verify MongoDB connectivity.
 4. Verify Groq API access.
-5. Verify Resend sender configuration.
-6. Verify Upstash Redis connectivity.
-7. Set `NEXT_PUBLIC_APP_URL` to the production HTTPS URL.
-8. Deploy and test authentication, AI analysis, and progression features.
+5. Verify Upstash Redis connectivity.
+6. Set `NEXT_PUBLIC_APP_URL` to the production HTTPS URL.
+7. Deploy and test authentication, AI analysis, and progression features.
 
 Never expose server-side credentials in client-side code.
 
 ## Security
+
+PokeDev AI currently provides email-independent account registration and login. Email verification and password recovery are not included in this showcase release. Users should keep their account credentials secure.
 
 PokeDev AI uses several security measures, including:
 
 - Password hashing with Argon2.
 - HTTP-only authentication cookies.
 - Session token hashing.
-- Email verification.
-- Password reset flows.
+- Registration and login rate limiting.
 - Request validation using Zod.
 - Rate limiting using Upstash Redis.
-- Verified-user checks for protected functionality.
+- Session-based authentication checks for protected functionality.
 
 Security configuration and production environment variables should be reviewed before deployment.
 

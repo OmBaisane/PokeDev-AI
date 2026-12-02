@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 
 import { getPokemonElementTheme } from "@/lib/pokemon/theme";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import Achievements from "@/components/dashboard/Achievements";
@@ -11,7 +11,7 @@ export const instant = false;
 export default async function AchievementsPage() {
   await connection();
 
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   return (
     <main

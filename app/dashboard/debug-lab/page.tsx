@@ -4,13 +4,13 @@ import { getPokemonElementTheme } from "@/lib/pokemon/theme";
 
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DebugLab from "@/components/dashboard/DebugLab";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 
 export const instant = false;
 
 export default async function DebugLabPage() {
   await connection();
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   return (
     <main

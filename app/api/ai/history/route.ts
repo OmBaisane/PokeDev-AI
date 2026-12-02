@@ -23,10 +23,6 @@ export async function GET(request: NextRequest) {
     return jsonError("Authentication required.", 401);
   }
 
-  if (!user.emailVerifiedAt) {
-    return jsonError("Please verify your email first.", 403);
-  }
-
   const pageParam = request.nextUrl.searchParams.get("page") ?? "1";
 
   if (!/^[1-9]\d*$/.test(pageParam)) {

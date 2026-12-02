@@ -24,17 +24,11 @@ function jsonError(message: string, status: number, headers?: HeadersInit) {
   return NextResponse.json({ error: message }, { status, headers });
 }
 
-async function getVerifiedUser() {
+async function getAuthenticatedUser() {
   const user = await getCurrentUser();
 
   if (!user) {
     return { error: jsonError("Authentication required.", 401) };
-  }
-
-  if (!user.emailVerifiedAt) {
-    return {
-      error: jsonError("Please verify your email first.", 403),
-    };
   }
 
   return { user };
@@ -76,7 +70,7 @@ async function getActivityCounts(
 
 export async function GET() {
   try {
-    const auth = await getVerifiedUser();
+    const auth = await getAuthenticatedUser();
 
     if ("error" in auth) {
       return auth.error;
@@ -128,7 +122,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const auth = await getVerifiedUser();
+    const auth = await getAuthenticatedUser();
 
     if ("error" in auth) {
       return auth.error;

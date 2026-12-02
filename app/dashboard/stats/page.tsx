@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getPokemonElementTheme } from "@/lib/pokemon/theme";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DeveloperStats from "@/components/dashboard/DeveloperStats";
 
@@ -9,7 +9,7 @@ export const instant = false;
 export default async function DeveloperStatsPage() {
   await connection();
 
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   return (
     <main

@@ -37,16 +37,6 @@ export const authRateLimits = {
     "pokedev:auth:login",
     Ratelimit.slidingWindow(5, "15 m"),
   ),
-
-  emailVerification: createAuthLimiter(
-    "pokedev:auth:verify",
-    Ratelimit.slidingWindow(3, "15 m"),
-  ),
-
-  passwordReset: createAuthLimiter(
-    "pokedev:auth:password-reset",
-    Ratelimit.slidingWindow(3, "1 h"),
-  ),
 };
 
 export const aiRateLimits = {

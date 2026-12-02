@@ -52,10 +52,6 @@ export async function GET() {
       return jsonError("Authentication required.", 401);
     }
 
-    if (!user.emailVerifiedAt) {
-      return jsonError("Please verify your email first.", 403);
-    }
-
     await connectToDatabase();
 
     const userObjectId = new mongoose.Types.ObjectId(user.id);

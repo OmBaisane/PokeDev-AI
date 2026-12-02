@@ -2,7 +2,7 @@ import { connection } from "next/server";
 
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import DailyQuests from "@/components/dashboard/DailyQuests";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 import { getPokemonElementTheme } from "@/lib/pokemon/theme";
 
 export const instant = false;
@@ -10,7 +10,7 @@ export const instant = false;
 export default async function DailyQuestsPage() {
   await connection();
 
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   return (
     <main

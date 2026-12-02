@@ -129,7 +129,7 @@ export async function awardProgressionXp(
         throw new Error("User not found.");
       }
 
-      if (!user.isActive || !user.emailVerifiedAt) {
+      if (!user.isActive) {
         throw new Error("User is not eligible for progression rewards.");
       }
 

@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { User } from "@/models/User";
 
@@ -18,7 +18,7 @@ export async function selectPokemonAction(pokemon: unknown) {
     };
   }
 
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   await connectToDatabase();
 

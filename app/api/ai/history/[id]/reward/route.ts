@@ -28,13 +28,6 @@ export async function POST(_request: Request, context: RouteContext) {
     );
   }
 
-  if (!user.emailVerifiedAt) {
-    return NextResponse.json(
-      { error: "Please verify your email first." },
-      { status: 403 },
-    );
-  }
-
   try {
     const { id } = await context.params;
 

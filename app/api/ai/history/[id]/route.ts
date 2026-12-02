@@ -23,13 +23,6 @@ async function getAuthorizedUser() {
       };
     }
 
-    if (!user.emailVerifiedAt) {
-      return {
-        user: null,
-        response: jsonError("Please verify your email first.", 403),
-      };
-    }
-
     return { user, response: null };
   } catch {
     return {

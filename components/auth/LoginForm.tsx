@@ -130,15 +130,6 @@ export default function LoginForm() {
                 disabled={isPending}
                 className="w-full rounded-xl border border-white/10 bg-[#0B0B0D] px-4 py-3.5 text-sm text-[#F5F2E9] outline-none transition placeholder:text-white/25 hover:border-white/20 focus:border-[#D6A84B]/60 focus:ring-2 focus:ring-[#D6A84B]/10 disabled:cursor-not-allowed disabled:opacity-60"
               />
-
-              <div className="mt-3 text-right">
-                <Link
-                  href="/forgot-password"
-                  className="text-xs font-medium text-[#D6A84B] transition hover:text-[#E6BD69] hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
             </div>
 
             {message && (

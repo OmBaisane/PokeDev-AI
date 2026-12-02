@@ -4,13 +4,13 @@ import { getPokemonElementTheme } from "@/lib/pokemon/theme";
 
 import Challenges from "@/components/dashboard/Challenges";
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 
 export const instant = false;
 
 export default async function ChallengesPage() {
   await connection();
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
 
   return (
     <main

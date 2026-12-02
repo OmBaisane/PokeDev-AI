@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | PokeDev AI",
-  description: "Terms of use for the PokeDev AI portfolio project.",
-  robots: { index: false, follow: true },
+  title: "Terms of Use",
+  description:
+    "Read the terms and conditions for using PokeDev AI's AI debugging and developer learning features.",
+  alternates: {
+    canonical: "/terms",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 const sections = [
@@ -38,10 +45,6 @@ const sections = [
     content:
       "PokeDev AI is provided for learning, demonstration, and portfolio purposes. Do not rely on it as a substitute for professional security reviews, production testing, or expert technical advice.",
   },
-  {
-    title: "Contact",
-    content: "For questions about these terms, contact: support@example.com.",
-  },
 ];
 
 export default function TermsPage() {
@@ -55,12 +58,15 @@ export default function TermsPage() {
         <p className="mt-10 text-xs font-semibold uppercase tracking-[0.25em] text-[#D6A84B]">
           PokeDev AI
         </p>
+
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
           Terms of Use
         </h1>
+
         <p className="mt-4 text-sm text-white/40">
-          Last updated: December 1, 2026
+          Last updated: December 2, 2026
         </p>
+
         <p className="mt-8 leading-7 text-white/65">
           By accessing or using PokeDev AI, you agree to these basic terms.
           Please read them before using the application.
@@ -75,6 +81,23 @@ export default function TermsPage() {
               <p className="mt-3 leading-7 text-white/60">{section.content}</p>
             </section>
           ))}
+
+          <section>
+            <h2 className="text-xl font-semibold text-[#E6BD69]">Contact</h2>
+            <p className="mt-3 leading-7 text-white/60">
+              For questions about these terms or the project, you can contact
+              the project maintainer through the{" "}
+              <a
+                href="https://github.com/OmBaisane/PokeDev-AI/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#D6A84B] underline underline-offset-4 hover:text-[#E6BD69]"
+              >
+                PokeDev AI GitHub Issues page
+              </a>
+              .
+            </p>
+          </section>
         </div>
       </div>
     </main>

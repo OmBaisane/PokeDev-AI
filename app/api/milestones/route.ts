@@ -19,17 +19,11 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
 }
 
-async function getVerifiedUser() {
+async function getAuthenticatedUser() {
   const user = await getCurrentUser();
 
   if (!user) {
     return { error: jsonError("Authentication required.", 401) };
-  }
-
-  if (!user.emailVerifiedAt) {
-    return {
-      error: jsonError("Please verify your email first.", 403),
-    };
   }
 
   return { user };
@@ -37,7 +31,7 @@ async function getVerifiedUser() {
 
 export async function GET() {
   try {
-    const auth = await getVerifiedUser();
+    const auth = await getAuthenticatedUser();
 
     if ("error" in auth) return auth.error;
 
@@ -86,9 +80,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await getVerifiedUser();
+    const auth = await getAuthenticatedUser();
 
-    if (auth.error) return auth.error;
+    if ("error" in auth) return auth.error;
 
     if (!request.headers.get("content-type")?.includes("application/json")) {
       return jsonError("Content-Type must be application/json.", 415);

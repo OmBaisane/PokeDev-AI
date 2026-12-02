@@ -3,7 +3,7 @@ import { connection } from "next/server";
 
 import DashboardHeader from "@/components/dashboard/DashboardHeader";
 import AnalysisDetail from "@/components/dashboard/AnalysisDetail";
-import { requireVerifiedUser } from "@/lib/auth/permissions";
+import { requireUser } from "@/lib/auth/permissions";
 
 export const instant = false;
 
@@ -14,7 +14,7 @@ type PageProps = {
 export default async function HistoryDetailPage({ params }: PageProps) {
   await connection();
 
-  const user = await requireVerifiedUser();
+  const user = await requireUser();
   const { id } = await params;
 
   return (

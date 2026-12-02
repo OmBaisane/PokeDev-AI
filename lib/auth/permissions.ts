@@ -14,15 +14,6 @@ export async function requireUser() {
   return user;
 }
 
-export async function requireVerifiedUser() {
-  const user = await requireUser();
-
-  if (!user.emailVerifiedAt) {
-    redirect("/verify-email");
-  }
-
-  return user;
-}
 
 export async function requireAdmin() {
   const user = await requireUser();

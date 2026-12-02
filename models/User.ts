@@ -55,11 +55,6 @@ const UserSchema = new Schema(
       default: "user",
     },
 
-    emailVerifiedAt: {
-      type: Date,
-      default: null,
-    },
-
     isActive: {
       type: Boolean,
       default: true,

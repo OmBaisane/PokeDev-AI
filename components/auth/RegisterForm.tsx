@@ -81,7 +81,8 @@ export default function RegisterForm() {
 
             <p className="mt-4 text-sm leading-7 text-white/45">
               Join PokeDev AI and make every debugging challenge an opportunity
-              to grow.
+              to grow. Email verification is not required. Email-based password
+              recovery is unavailable in this release, so keep your password safe.
             </p>
           </div>
 

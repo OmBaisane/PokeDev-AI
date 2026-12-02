@@ -18,13 +18,6 @@ export async function GET() {
       );
     }
 
-    if (!authUser.emailVerifiedAt) {
-      return NextResponse.json(
-        { error: "Please verify your email first." },
-        { status: 403 },
-      );
-    }
-
     await connectToDatabase();
 
     const user = await User.findById(authUser.id)
