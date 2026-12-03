@@ -17,6 +17,7 @@ type ProgressionRewardPayload = {
   awarded?: boolean;
   correct?: boolean;
   success?: boolean;
+  alreadyClaimed?: boolean;
   alreadyCompleted?: boolean;
   alreadyAwarded?: boolean;
   xpAwarded?: number;
@@ -41,11 +42,13 @@ export function useProgressCelebration() {
 
       const isNewReward =
         payload.awarded === true ||
+        (payload.success === true && payload.alreadyClaimed === false) ||
         (payload.correct === true && payload.alreadyCompleted === false) ||
         (payload.success === true && payload.alreadyCompleted === false);
 
       if (
         !isNewReward ||
+        payload.alreadyClaimed === true ||
         payload.alreadyAwarded === true ||
         payload.alreadyCompleted === true ||
         typeof payload.xpAwarded !== "number" ||

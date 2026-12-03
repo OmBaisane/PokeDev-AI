@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-type DailyQuestResponse = {
-  quests: {
-    completed: boolean;
+type QuestSummary = {
+  pendingRewards: number;
+  loginReward: {
+    pending: boolean;
     claimed: boolean;
-  }[];
+  };
 };
 
 export default function QuestRewardIndicator() {
@@ -15,28 +16,58 @@ export default function QuestRewardIndicator() {
 
   const refreshPendingRewards = useCallback(async () => {
     try {
-      const response = await fetch("/api/daily-quests", {
+      const response = await fetch("/api/quests", {
         cache: "no-store",
       });
 
       if (!response.ok) return;
 
-      const data: DailyQuestResponse = await response.json();
-
-      const pending = data.quests.filter(
-        (quest) => quest.completed && !quest.claimed,
-      ).length;
-
-      setPendingCount(pending);
+      const data: QuestSummary = await response.json();
+      setPendingCount(data.pendingRewards);
     } catch {
       // Keep the last known count if the request fails.
     }
   }, []);
 
   useEffect(() => {
-    const initialFetch = window.setTimeout(() => {
-      void refreshPendingRewards();
-    }, 0);
+    let cancelled = false;
+
+    async function initializeRewards() {
+      try {
+        const response = await fetch("/api/quests", {
+          cache: "no-store",
+        });
+
+        if (!response.ok) return;
+
+        const data: QuestSummary = await response.json();
+
+        if (cancelled) return;
+
+        setPendingCount(data.pendingRewards);
+
+        if (data.loginReward.pending && !data.loginReward.claimed) {
+          const claimResponse = await fetch("/api/quests", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ action: "login" }),
+          });
+
+          if (
+            !cancelled &&
+            (claimResponse.ok || claimResponse.status === 409)
+          ) {
+            await refreshPendingRewards();
+          }
+        }
+      } catch {
+        // A later refresh can recover from temporary network failures.
+      }
+    }
+
+    void initializeRewards();
 
     const interval = window.setInterval(() => {
       void refreshPendingRewards();
@@ -56,7 +87,7 @@ export default function QuestRewardIndicator() {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      window.clearTimeout(initialFetch);
+      cancelled = true;
       window.clearInterval(interval);
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -69,8 +100,8 @@ export default function QuestRewardIndicator() {
 
   return (
     <Link
-      href="/dashboard/daily-quests"
-      aria-label={`${pendingCount} daily quest rewards waiting to be claimed`}
+      href="/dashboard/quests"
+      aria-label={`${pendingCount} rewards waiting to be claimed`}
       title={`${pendingCount} rewards waiting to be claimed`}
       className="relative flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#D6A84B]/30 bg-[#D6A84B]/8 px-2.5 text-[#E6BD69] transition hover:bg-[#D6A84B]/15"
     >

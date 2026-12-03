@@ -8,6 +8,7 @@ export const XP_REWARDS = {
   },
 
   milestone: 100,
+  dailyLogin: 10,
 } as const;
 
 export const POKEMON_EVOLUTION = {
@@ -47,7 +48,13 @@ export type PokemonName = keyof typeof POKEMON_EVOLUTION;
 
 export type ChallengeDifficulty = keyof typeof XP_REWARDS.challenge;
 
-export type ProgressionSourceType = "analysis" | "challenge" | "milestone";
+export type ProgressionSourceType =
+  | "analysis"
+  | "challenge"
+  | "milestone"
+  | "daily-quest"
+  | "daily-login"
+  | "weekly-quest";
 
 export function getPokemonProgression(xp: number) {
   const safeXp = Math.max(0, Math.floor(xp));

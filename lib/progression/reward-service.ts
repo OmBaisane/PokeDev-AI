@@ -13,6 +13,10 @@ import {
 } from "@/lib/progression/config";
 
 import { DAILY_QUESTS, getUtcDateKey } from "@/lib/progression/daily-quests";
+import {
+  WEEKLY_QUESTS,
+  getUtcWeekRange,
+} from "@/lib/progression/weekly-quests";
 
 type AwardProgressionXpInput =
   | {
@@ -36,6 +40,17 @@ type AwardProgressionXpInput =
       sourceType: "daily-quest";
       questId: string;
       dateKey: string;
+    }
+  | {
+      userId: string;
+      sourceType: "daily-login";
+      dateKey: string;
+    }
+  | {
+      userId: string;
+      sourceType: "weekly-quest";
+      questId: string;
+      weekKey: string;
     };
 
 type AwardProgressionXpResult = {
@@ -61,6 +76,17 @@ function getRewardAmount(input: AwardProgressionXpInput): number {
     case "milestone":
       return XP_REWARDS.milestone;
 
+    case "daily-login": {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(input.dateKey) ||
+        input.dateKey !== getUtcDateKey()
+      ) {
+        throw new Error("Daily login reward has expired.");
+      }
+
+      return XP_REWARDS.dailyLogin;
+    }
+
     case "daily-quest": {
       if (
         !/^\d{4}-\d{2}-\d{2}$/.test(input.dateKey) ||
@@ -79,15 +105,44 @@ function getRewardAmount(input: AwardProgressionXpInput): number {
 
       return quest.rewardXp;
     }
+
+    case "weekly-quest": {
+      const { weekKey } = getUtcWeekRange();
+
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(input.weekKey) ||
+        input.weekKey !== weekKey
+      ) {
+        throw new Error("Weekly quest has expired.");
+      }
+
+      const quest = WEEKLY_QUESTS.find(
+        (weeklyQuest) => weeklyQuest.id === input.questId,
+      );
+
+      if (!quest) {
+        throw new Error("Invalid weekly quest.");
+      }
+
+      return quest.reward;
+    }
   }
 }
 
 function getProgressionSourceId(input: AwardProgressionXpInput): string {
-  if (input.sourceType === "daily-quest") {
-    return `${input.dateKey}:${input.questId}`;
-  }
+  switch (input.sourceType) {
+    case "daily-login":
+      return input.dateKey;
 
-  return input.sourceId.trim();
+    case "daily-quest":
+      return `${input.dateKey}:${input.questId}`;
+
+    case "weekly-quest":
+      return `${input.weekKey}:${input.questId}`;
+
+    default:
+      return input.sourceId.trim();
+  }
 }
 
 function isDuplicateKeyError(error: unknown): boolean {

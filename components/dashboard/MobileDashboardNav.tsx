@@ -22,9 +22,9 @@ const navigation = [
     symbol: "⚡",
   },
   {
-    label: "Daily Quests",
-    href: "/dashboard/daily-quests",
-    key: "daily-quests",
+    label: "Quests",
+    href: "/dashboard/quests",
+    key: "quests",
     symbol: "🎯",
   },
   {

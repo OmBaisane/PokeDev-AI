@@ -53,9 +53,9 @@ export const challengeRateLimits = {
   ),
 };
 
-export const dailyQuestRateLimits = {
+export const questRateLimits = {
   claim: createAuthLimiter(
-    "pokedev:daily-quest:claim",
+    "pokedev:quests:claim",
     Ratelimit.slidingWindow(10, "15 m"),
   ),
 };

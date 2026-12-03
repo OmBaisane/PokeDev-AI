@@ -13,7 +13,7 @@ type DashboardHeaderProps = {
     | "dashboard"
     | "debug-lab"
     | "challenges"
-    | "daily-quests"
+    | "quests"
     | "milestones"
     | "achievements"
     | "stats"

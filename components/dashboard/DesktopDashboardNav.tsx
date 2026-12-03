@@ -7,7 +7,7 @@ type ActivePage =
   | "dashboard"
   | "debug-lab"
   | "challenges"
-  | "daily-quests"
+  | "quests"
   | "milestones"
   | "achievements"
   | "stats"
@@ -26,9 +26,9 @@ const practiceLinks = [
     key: "challenges",
   },
   {
-    label: "Daily Quests",
-    href: "/dashboard/daily-quests",
-    key: "daily-quests",
+    label: "Quests",
+    href: "/dashboard/quests",
+    key: "quests",
   },
 ] as const;
 
@@ -56,7 +56,6 @@ export default function DesktopDashboardNav({
   const [openMenu, setOpenMenu] = useState<MenuName | null>(null);
   const navRef = useRef<HTMLElement>(null);
 
-  // Close menus on outside interaction or Escape.
   useEffect(() => {
     if (!openMenu) return;
 
@@ -187,7 +186,7 @@ export default function DesktopDashboardNav({
         "practice",
         "Practice",
         practiceLinks,
-        activePage === "challenges" || activePage === "daily-quests",
+        activePage === "challenges" || activePage === "quests",
       )}
 
       {renderDropdown(

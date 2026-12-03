@@ -12,7 +12,14 @@ const ProgressEventSchema = new Schema(
 
     sourceType: {
       type: String,
-      enum: ["analysis", "challenge", "milestone", "daily-quest"],
+      enum: [
+        "analysis",
+        "challenge",
+        "milestone",
+        "daily-quest",
+        "daily-login",
+        "weekly-quest",
+      ],
       required: true,
     },
 
