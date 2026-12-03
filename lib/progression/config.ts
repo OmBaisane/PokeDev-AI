@@ -39,8 +39,8 @@ export const POKEMON_EVOLUTION = {
 export const POKEMON_LEVEL_XP = 100;
 
 export const POKEMON_EVOLUTION_LEVELS = {
-  stage2: 1500,
-  stage3: 3000,
+  stage2: 900,
+  stage3: 2400,
 } as const;
 
 export type PokemonName = keyof typeof POKEMON_EVOLUTION;
