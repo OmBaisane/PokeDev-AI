@@ -45,7 +45,18 @@ const navigation = [
     key: "stats",
     symbol: "📊",
   },
-  { label: "History", href: "/dashboard/history", key: "history", symbol: "◷" },
+  {
+    label: "History",
+    href: "/dashboard/history",
+    key: "history",
+    symbol: "◷",
+  },
+  {
+    label: "Profile",
+    href: "/dashboard/profile",
+    key: "profile",
+    symbol: "👤",
+  },
 ];
 
 export default function MobileDashboardNav({

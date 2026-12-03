@@ -4,22 +4,9 @@ import { model, models, Schema } from "mongoose";
 
 const PokemonProgressSchema = new Schema(
   {
-    xp: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    level: {
-      type: Number,
-      default: 1,
-      min: 1,
-    },
-    evolutionStage: {
-      type: Number,
-      default: 1,
-      min: 1,
-      max: 3,
-    },
+    xp: { type: Number, default: 0, min: 0 },
+    level: { type: Number, default: 1, min: 1 },
+    evolutionStage: { type: Number, default: 1, min: 1, max: 3 },
   },
   { _id: false },
 );
@@ -89,6 +76,17 @@ const UserSchema = new Schema(
       type: Number,
       default: 0,
       min: 0,
+    },
+
+    // User-selected unlocked achievements showcased on profile
+    featuredBadgeIds: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (value: string[]) =>
+          value.length <= 3 && new Set(value).size === value.length,
+        message: "You can feature up to three unique badges.",
+      },
     },
 
     // Individual Pokémon progression

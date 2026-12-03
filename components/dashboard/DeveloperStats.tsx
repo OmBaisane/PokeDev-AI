@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type LanguageStat = {
   language: string;
   count: number;
-  percentage: number;
 };
 
 type BreakdownStat = {
@@ -20,15 +19,14 @@ type ActivityDay = {
   date: string;
   analyses: number;
   challenges: number;
-  total: number;
 };
 
 type RecentActivity = {
-  id: string;
+  id?: string;
   type: string;
   title: string;
   description: string;
-  language?: string;
+  language?: string | null;
   xpAwarded: number;
   createdAt: string;
 };
@@ -43,10 +41,9 @@ type DeveloperStatsData = {
   };
   languages: LanguageStat[];
   challenges: {
-    total: number;
-    matched: number;
-    byDifficulty: BreakdownStat[];
-    byLanguage: BreakdownStat[];
+    beginner: number;
+    intermediate: number;
+    advanced: number;
   };
   xpBreakdown: BreakdownStat[];
   activityTrend: ActivityDay[];
@@ -59,7 +56,9 @@ const panelClass =
 
 const mutedText = "text-[#A6A6AE]";
 
-function formatLabel(value: string) {
+function formatLabel(value: string | null | undefined) {
+  if (!value) return "Other";
+
   return value
     .replaceAll("-", " ")
     .replaceAll("_", " ")
@@ -69,7 +68,7 @@ function formatLabel(value: string) {
 function formatDate(value: string, options?: Intl.DateTimeFormatOptions) {
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return value;
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -95,6 +94,10 @@ function formatDateTime(value: string) {
 function getBarWidth(value: number, maximum: number) {
   if (maximum <= 0 || value <= 0) return "0%";
   return `${Math.max(3, Math.min(100, (value / maximum) * 100))}%`;
+}
+
+function getDayTotal(day: ActivityDay) {
+  return (day.analyses ?? 0) + (day.challenges ?? 0);
 }
 
 function SectionTitle({
@@ -145,20 +148,22 @@ function BreakdownBars({
   valueKey,
   emptyMessage,
 }: {
-  items: BreakdownStat[];
+  items?: BreakdownStat[];
   labelKey: "source" | "difficulty" | "language";
   valueKey: "count" | "xp";
   emptyMessage: string;
 }) {
-  if (items.length === 0) {
+  const safeItems = items ?? [];
+
+  if (safeItems.length === 0) {
     return <p className={`text-sm ${mutedText}`}>{emptyMessage}</p>;
   }
 
-  const maximum = Math.max(...items.map((item) => item[valueKey] ?? 0), 0);
+  const maximum = Math.max(...safeItems.map((item) => item[valueKey] ?? 0), 0);
 
   return (
     <div className="space-y-4">
-      {items.map((item, index) => {
+      {safeItems.map((item, index) => {
         const label = item[labelKey] ?? "Other";
         const value = item[valueKey] ?? 0;
 
@@ -173,6 +178,7 @@ function BreakdownBars({
                 {valueKey === "xp" ? " XP" : ""}
               </span>
             </div>
+
             <div className="h-2 overflow-hidden rounded-full bg-white/6">
               <div
                 className="h-full rounded-full bg-linear-to-r from-[#B88935] to-[#E6BD69] transition-all duration-500"
@@ -187,9 +193,16 @@ function BreakdownBars({
 }
 
 function ActivityChart({ data }: { data: ActivityDay[] }) {
-  const maximum = Math.max(...data.map((day) => day.total), 1);
-  const activeDays = data.filter((day) => day.total > 0).length;
-  const totalActivities = data.reduce((sum, day) => sum + day.total, 0);
+  const safeData = data ?? [];
+
+  const maximum = Math.max(...safeData.map((day) => getDayTotal(day)), 1);
+
+  const activeDays = safeData.filter((day) => getDayTotal(day) > 0).length;
+
+  const totalActivities = safeData.reduce(
+    (sum, day) => sum + getDayTotal(day),
+    0,
+  );
 
   return (
     <div>
@@ -198,10 +211,12 @@ function ActivityChart({ data }: { data: ActivityDay[] }) {
           <span className="h-2 w-2 rounded-full bg-[#D6A84B]" />
           AI Analyses
         </span>
+
         <span className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#9B8AE8]" />
           Challenges
         </span>
+
         <span className="ml-auto text-white/35">
           {activeDays} active days · {totalActivities} activities
         </span>
@@ -216,17 +231,18 @@ function ActivityChart({ data }: { data: ActivityDay[] }) {
           <div
             className="flex h-36 items-end gap-0.75 sm:gap-1"
             role="img"
-            aria-label={`Daily activity over ${data.length} days. ${totalActivities} total activities across ${activeDays} active days.`}
+            aria-label={`Daily activity over ${safeData.length} days. ${totalActivities} total activities across ${activeDays} active days.`}
           >
-            {data.map((day) => {
-              const analysisHeight = (day.analyses / maximum) * 100;
-              const challengeHeight = (day.challenges / maximum) * 100;
+            {safeData.map((day) => {
+              const analysisHeight = ((day.analyses ?? 0) / maximum) * 100;
+
+              const challengeHeight = ((day.challenges ?? 0) / maximum) * 100;
 
               return (
                 <div
                   key={day.date}
                   className="group relative flex h-full min-w-0 flex-1 flex-col justify-end"
-                  title={`${formatDate(day.date)}: ${day.analyses} analyses, ${day.challenges} challenges`}
+                  title={`${formatDate(day.date)}: ${day.analyses ?? 0} analyses, ${day.challenges ?? 0} challenges`}
                 >
                   <div
                     className="w-full rounded-t-xs bg-[#9B8AE8]"
@@ -235,6 +251,7 @@ function ActivityChart({ data }: { data: ActivityDay[] }) {
                       minHeight: day.challenges > 0 ? "3px" : "0",
                     }}
                   />
+
                   <div
                     className="w-full rounded-t-xs bg-[#D6A84B]"
                     style={{
@@ -246,10 +263,13 @@ function ActivityChart({ data }: { data: ActivityDay[] }) {
               );
             })}
           </div>
+
           <div className="mt-3 flex justify-between text-[10px] text-white/30">
-            <span>{data[0] ? formatDate(data[0].date) : ""}</span>
+            <span>{safeData[0] ? formatDate(safeData[0].date) : ""}</span>
             <span>Last 30 days</span>
-            <span>{data.at(-1) ? formatDate(data.at(-1)!.date) : ""}</span>
+            <span>
+              {safeData.at(-1) ? formatDate(safeData.at(-1)!.date) : ""}
+            </span>
           </div>
         </>
       )}
@@ -261,11 +281,13 @@ function LoadingState() {
   return (
     <div className="space-y-6 animate-pulse">
       <div className="h-8 w-56 rounded-lg bg-white/6" />
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="h-28 rounded-2xl bg-white/5" />
         ))}
       </div>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="h-64 rounded-2xl bg-white/5" />
         <div className="h-64 rounded-2xl bg-white/5" />
@@ -280,6 +302,9 @@ export default function DeveloperStats() {
   const [error, setError] = useState("");
 
   const loadStats = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
     try {
       const response = await fetch("/api/developer-stats", {
         cache: "no-store",
@@ -295,7 +320,6 @@ export default function DeveloperStats() {
         );
       }
 
-      setError("");
       setStats(result as DeveloperStatsData);
     } catch (err) {
       setError(
@@ -329,6 +353,7 @@ export default function DeveloperStats() {
 
         if (!cancelled) {
           setStats(result as DeveloperStatsData);
+          setError("");
         }
       } catch (err) {
         if (!cancelled) {
@@ -354,11 +379,13 @@ export default function DeveloperStats() {
 
   const averageXp = useMemo(() => {
     if (!stats || stats.overview.totalActivities === 0) return 0;
+
     return Math.round(stats.overview.totalXp / stats.overview.totalActivities);
   }, [stats]);
 
   const activeDays = useMemo(
-    () => stats?.activityTrend.filter((day) => day.total > 0).length ?? 0,
+    () =>
+      stats?.activityTrend.filter((day) => getDayTotal(day) > 0).length ?? 0,
     [stats],
   );
 
@@ -370,15 +397,14 @@ export default function DeveloperStats() {
         <p className="text-sm font-semibold text-white/80">
           Could not load Developer Stats
         </p>
+
         <p className="mt-2 text-xs text-white/45">
           {error || "Please try again."}
         </p>
+
         <button
           type="button"
-          onClick={() => {
-            setLoading(true);
-            void loadStats();
-          }}
+          onClick={() => void loadStats()}
           className="mt-5 rounded-xl border border-[#D6A84B]/30 bg-[#D6A84B]/10 px-4 py-2 text-xs font-semibold text-[#E6BD69] transition hover:bg-[#D6A84B]/15"
         >
           Retry
@@ -396,15 +422,42 @@ export default function DeveloperStats() {
     recentActivity,
   } = stats;
 
+  const safeLanguages = languages ?? [];
+  const safeXpBreakdown = xpBreakdown ?? [];
+  const safeActivityTrend = activityTrend ?? [];
+  const safeRecentActivity = recentActivity ?? [];
+
+  const totalLanguageAnalyses = safeLanguages.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  );
+
+  const difficultyBreakdown: BreakdownStat[] = [
+    {
+      difficulty: "beginner",
+      count: challenges?.beginner ?? 0,
+    },
+    {
+      difficulty: "intermediate",
+      count: challenges?.intermediate ?? 0,
+    },
+    {
+      difficulty: "advanced",
+      count: challenges?.advanced ?? 0,
+    },
+  ].filter((item) => item.count > 0);
+
   return (
     <div className="space-y-7">
       <div>
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#D6A84B]">
           Your development journey
         </p>
+
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#F5F2E9] sm:text-3xl">
           Developer Stats
         </h1>
+
         <p className={`mt-2 max-w-2xl text-sm leading-relaxed ${mutedText}`}>
           Understand your coding activity, language preferences, challenge
           progress, and XP earned across PokéDev.
@@ -418,21 +471,24 @@ export default function DeveloperStats() {
           detail="Analyses + challenges"
           symbol="⌘"
         />
+
         <StatCard
           label="Languages Explored"
-          value={languages.length}
+          value={safeLanguages.length}
           detail="Languages with analyses"
           symbol="⌁"
         />
+
         <StatCard
           label="Average XP"
           value={averageXp}
           detail="XP per activity"
           symbol="✦"
         />
+
         <StatCard
           label="Active Days"
-          value={`${activeDays}/30`}
+          value={`${activeDays}/${stats.periodDays || 30}`}
           detail="Last 30 days"
           symbol="◷"
         />
@@ -443,7 +499,8 @@ export default function DeveloperStats() {
           title="30-Day Activity"
           description="Your daily AI analysis and coding challenge activity."
         />
-        <ActivityChart data={activityTrend} />
+
+        <ActivityChart data={safeActivityTrend} />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-2">
@@ -453,33 +510,42 @@ export default function DeveloperStats() {
             description="Languages you've analyzed, based on your saved Debug Lab sessions."
           />
 
-          {languages.length === 0 ? (
+          {safeLanguages.length === 0 ? (
             <p className={`text-sm ${mutedText}`}>
               No language activity yet. Run your first AI analysis to start
               building this breakdown.
             </p>
           ) : (
             <div className="space-y-4">
-              {languages.map((item) => (
-                <div key={item.language}>
-                  <div className="mb-2 flex justify-between gap-3 text-xs">
-                    <span className="font-medium text-white/75">
-                      {formatLabel(item.language)}
-                    </span>
-                    <span className="text-[#E6BD69]">
-                      {item.count} · {item.percentage}%
-                    </span>
+              {safeLanguages.map((item) => {
+                const percentage =
+                  totalLanguageAnalyses > 0
+                    ? Math.round((item.count / totalLanguageAnalyses) * 100)
+                    : 0;
+
+                return (
+                  <div key={item.language}>
+                    <div className="mb-2 flex justify-between gap-3 text-xs">
+                      <span className="font-medium text-white/75">
+                        {formatLabel(item.language)}
+                      </span>
+
+                      <span className="text-[#E6BD69]">
+                        {item.count} · {percentage}%
+                      </span>
+                    </div>
+
+                    <div className="h-2 overflow-hidden rounded-full bg-white/6">
+                      <div
+                        className="h-full rounded-full bg-linear-to-r from-[#B88935] to-[#E6BD69]"
+                        style={{
+                          width: `${Math.max(0, Math.min(100, percentage))}%`,
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-white/6">
-                    <div
-                      className="h-full rounded-full bg-linear-to-r from-[#B88935] to-[#E6BD69]"
-                      style={{
-                        width: `${Math.max(0, Math.min(100, item.percentage))}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -489,8 +555,9 @@ export default function DeveloperStats() {
             title="XP Breakdown"
             description="How you've earned progression XP across PokéDev."
           />
+
           <BreakdownBars
-            items={xpBreakdown}
+            items={safeXpBreakdown}
             labelKey="source"
             valueKey="xp"
             emptyMessage="No XP activity recorded yet."
@@ -502,10 +569,11 @@ export default function DeveloperStats() {
         <div className={panelClass}>
           <SectionTitle
             title="Challenge Difficulty"
-            description={`${challenges.total} completed challenges · ${challenges.matched} matched with challenge details.`}
+            description={`${overview.totalChallenges} completed challenges.`}
           />
+
           <BreakdownBars
-            items={challenges.byDifficulty}
+            items={difficultyBreakdown}
             labelKey="difficulty"
             valueKey="count"
             emptyMessage="Complete a coding challenge to see your difficulty breakdown."
@@ -515,13 +583,14 @@ export default function DeveloperStats() {
         <div className={panelClass}>
           <SectionTitle
             title="Challenge Languages"
-            description="Languages used in your completed coding challenges."
+            description="Challenge language statistics will appear here when available."
           />
+
           <BreakdownBars
-            items={challenges.byLanguage}
+            items={[]}
             labelKey="language"
             valueKey="count"
-            emptyMessage="Your challenge language breakdown will appear here."
+            emptyMessage="Challenge language breakdown is not available yet."
           />
         </div>
       </section>
@@ -532,15 +601,18 @@ export default function DeveloperStats() {
           description="Your latest analyses, challenges, milestones, and quest rewards."
         />
 
-        {recentActivity.length === 0 ? (
+        {safeRecentActivity.length === 0 ? (
           <p className={`text-sm ${mutedText}`}>
             No recent activity yet. Start coding to build your activity history.
           </p>
         ) : (
           <div className="divide-y divide-white/6">
-            {recentActivity.map((activity) => (
+            {safeRecentActivity.map((activity, index) => (
               <div
-                key={activity.id}
+                key={
+                  activity.id ||
+                  `${activity.type}-${activity.createdAt}-${activity.title}-${index}`
+                }
                 className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
@@ -548,18 +620,22 @@ export default function DeveloperStats() {
                     <span className="rounded-md border border-[#D6A84B]/15 bg-[#D6A84B]/[0.07] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-[#E6BD69]">
                       {formatLabel(activity.type)}
                     </span>
+
                     {activity.language && (
                       <span className="text-[10px] text-white/35">
                         {formatLabel(activity.language)}
                       </span>
                     )}
                   </div>
+
                   <p className="mt-2 truncate text-sm font-semibold text-white/85">
-                    {activity.title}
+                    {activity.title || "Activity"}
                   </p>
+
                   <p className="mt-1 line-clamp-2 text-xs text-white/40">
-                    {activity.description}
+                    {activity.description || "Activity recorded"}
                   </p>
+
                   <p className="mt-2 text-[10px] text-white/30">
                     {formatDateTime(activity.createdAt)}
                   </p>
@@ -577,8 +653,8 @@ export default function DeveloperStats() {
       </section>
 
       <p className="text-center text-[10px] text-white/25">
-        Activity trend covers the last {stats.periodDays} days. Stats update
-        from your saved PokéDev activity.
+        Activity trend covers the last {stats.periodDays || 30} days. Stats
+        update from your saved PokéDev activity.
       </p>
     </div>
   );

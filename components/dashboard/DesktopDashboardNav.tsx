@@ -11,7 +11,8 @@ type ActivePage =
   | "milestones"
   | "achievements"
   | "stats"
-  | "history";
+  | "history"
+  | "profile";
 
 type DesktopDashboardNavProps = {
   activePage: ActivePage;
@@ -208,6 +209,18 @@ export default function DesktopDashboardNav({
         }`}
       >
         History
+      </Link>
+
+      <Link
+        href="/dashboard/profile"
+        aria-current={activePage === "profile" ? "page" : undefined}
+        className={`whitespace-nowrap text-sm transition ${
+          activePage === "profile"
+            ? "font-semibold text-[#E6BD69]"
+            : "text-white/55 hover:text-[#E6BD69]"
+        }`}
+      >
+        Profile
       </Link>
     </nav>
   );

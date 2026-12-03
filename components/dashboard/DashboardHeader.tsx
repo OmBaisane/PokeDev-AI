@@ -8,7 +8,6 @@ import DesktopDashboardNav from "@/components/dashboard/DesktopDashboardNav";
 import QuestRewardIndicator from "@/components/dashboard/QuestRewardIndicator";
 
 type DashboardHeaderProps = {
-  userName: string;
   activePage:
     | "dashboard"
     | "debug-lab"
@@ -17,7 +16,9 @@ type DashboardHeaderProps = {
     | "milestones"
     | "achievements"
     | "stats"
-    | "history";
+    | "history"
+    | "profile";
+  userName: string;
 };
 
 export default function DashboardHeader({
