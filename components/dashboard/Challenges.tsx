@@ -220,17 +220,19 @@ export default function Challenges() {
   }
 
   return (
-    <section>
-      <div className="mb-8 rounded-2xl border border-[#D6A84B]/15 bg-[#111113] p-5 sm:p-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+    <section className="min-w-0">
+      <div className="mb-8 min-w-0 rounded-2xl border border-[#D6A84B]/15 bg-[#111113] p-4 sm:p-6">
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
               Practice arena
             </p>
-            <h2 className="mt-2 text-xl font-bold text-white sm:text-2xl">
+
+            <h2 className="mt-2 wrap-break-word text-xl font-bold text-white sm:text-2xl">
               Choose your next challenge
             </h2>
-            <p className="mt-2 text-sm text-white/45">
+
+            <p className="mt-2 text-sm leading-6 text-white/45">
               Learn by solving problems, one challenge at a time.
             </p>
           </div>
@@ -239,7 +241,7 @@ export default function Challenges() {
             type="button"
             onClick={shuffleAvailableChallenges}
             disabled={remainingCount < 2}
-            className="rounded-xl border border-[#D6A84B]/25 bg-[#D6A84B]/[0.07] px-4 py-3 text-xs font-bold text-[#E6BD69] transition hover:bg-[#D6A84B]/[0.14] disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full shrink-0 rounded-xl border border-[#D6A84B]/25 bg-[#D6A84B]/[0.07] px-4 py-3 text-xs font-bold text-[#E6BD69] transition hover:bg-[#D6A84B]/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BD69] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
           >
             <span aria-hidden="true">↻ </span>
             Shuffle challenges
@@ -247,21 +249,21 @@ export default function Challenges() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-white/[0.07] bg-white/2 p-4">
+          <div className="min-w-0 rounded-xl border border-white/[0.07] bg-white/2 p-3 sm:p-4">
             <p className="text-xs text-white/45">Total challenges</p>
             <p className="mt-2 text-2xl font-bold text-white">
               {challenges.length}
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/4 p-4">
+          <div className="min-w-0 rounded-xl border border-emerald-400/15 bg-emerald-400/4 p-3 sm:p-4">
             <p className="text-xs text-white/45">Completed</p>
             <p className="mt-2 text-2xl font-bold text-emerald-300">
               {completedCount}
             </p>
           </div>
 
-          <div className="col-span-2 rounded-xl border border-[#D6A84B]/15 bg-[#D6A84B]/4 p-4 sm:col-span-1">
+          <div className="col-span-2 min-w-0 rounded-xl border border-[#D6A84B]/15 bg-[#D6A84B]/4 p-3 sm:col-span-1 sm:p-4">
             <p className="text-xs text-white/45">Remaining</p>
             <p className="mt-2 text-2xl font-bold text-[#E6BD69]">
               {remainingCount}
@@ -271,9 +273,9 @@ export default function Challenges() {
 
         {challenges.length > 0 && (
           <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between text-xs">
+            <div className="mb-2 flex items-center justify-between gap-3 text-xs">
               <span className="text-white/45">Your progress</span>
-              <span className="font-semibold text-[#E6BD69]">
+              <span className="shrink-0 font-semibold text-[#E6BD69]">
                 {Math.round((completedCount / challenges.length) * 100)}%
               </span>
             </div>
@@ -296,15 +298,15 @@ export default function Challenges() {
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <label className="text-xs text-white/45">
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+          <label className="min-w-0 text-xs text-white/45">
             Language
             <select
               value={language}
               onChange={(event) =>
                 setLanguage(event.target.value as "all" | Language)
               }
-              className="mt-2 w-full rounded-xl border border-white/10 bg-[#1A1A20] px-3 py-3 text-sm text-white outline-none focus:border-[#D6A84B]/60"
+              className="mt-2 min-w-0 w-full rounded-xl border border-white/10 bg-[#1A1A20] px-3 py-3 text-sm text-white outline-none transition focus:border-[#D6A84B]/60 focus-visible:ring-2 focus-visible:ring-[#D6A84B]/30"
             >
               <option value="all">All languages</option>
               <option value="javascript">JavaScript</option>
@@ -313,14 +315,14 @@ export default function Challenges() {
             </select>
           </label>
 
-          <label className="text-xs text-white/45">
+          <label className="min-w-0 text-xs text-white/45">
             Difficulty
             <select
               value={difficulty}
               onChange={(event) =>
                 setDifficulty(event.target.value as "all" | Difficulty)
               }
-              className="mt-2 w-full rounded-xl border border-white/10 bg-[#1A1A20] px-3 py-3 text-sm text-white outline-none focus:border-[#D6A84B]/60"
+              className="mt-2 min-w-0 w-full rounded-xl border border-white/10 bg-[#1A1A20] px-3 py-3 text-sm text-white outline-none transition focus:border-[#D6A84B]/60 focus-visible:ring-2 focus-visible:ring-[#D6A84B]/30"
             >
               <option value="all">All levels</option>
               <option value="beginner">Beginner</option>
@@ -332,13 +334,16 @@ export default function Challenges() {
       </div>
 
       {loading && (
-        <p className="py-12 text-center text-sm text-white/45">
+        <p role="status" className="py-12 text-center text-sm text-white/45">
           Loading challenges...
         </p>
       )}
 
       {!loading && loadError && (
-        <div className="rounded-xl border border-red-400/20 bg-red-400/5 p-5 text-sm text-red-300">
+        <div
+          role="alert"
+          className="wrap-break-word rounded-xl border border-red-400/20 bg-red-400/5 p-4 text-sm text-red-300 sm:p-5"
+        >
           {loadError}
         </div>
       )}
@@ -350,13 +355,13 @@ export default function Challenges() {
       )}
 
       {!loading && !loadError && filteredChallenges.length > 0 && (
-        <div className="mb-4 flex items-center justify-between text-xs text-white/40">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-white/40">
           <span>{filteredChallenges.length} challenges shown</span>
           <span>Completed challenges appear last</span>
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         {filteredChallenges.map((challenge, index) => {
           const result = results[challenge.id];
           const isSubmitting = submitting === challenge.id;
@@ -371,16 +376,16 @@ export default function Challenges() {
           return (
             <article
               key={challenge.id}
-              className={`rounded-2xl border bg-[#111113] p-5 transition sm:p-6 ${
+              className={`min-w-0 rounded-2xl border bg-[#111113] p-4 transition sm:p-6 ${
                 completed ? "border-emerald-400/20" : "border-white/10"
               }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
                 <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D6A84B]">
                   Challenge {String(index + 1).padStart(2, "0")}
                 </span>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   {completed && (
                     <span className="rounded-full border border-emerald-400/20 bg-emerald-400/8 px-3 py-1 text-[10px] font-bold text-emerald-300">
                       ✓ Completed
@@ -397,26 +402,26 @@ export default function Challenges() {
                 </div>
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-white">
+              <h3 className="mt-5 wrap-break-word text-lg font-bold text-white">
                 {challenge.title}
               </h3>
 
-              <p className="mt-2 text-sm leading-6 text-white/55">
+              <p className="mt-2 wrap-break-word text-sm leading-6 text-white/55">
                 {challenge.prompt}
               </p>
 
-              <pre className="mt-5 overflow-x-auto rounded-xl border border-white/[0.07] bg-[#09090C] p-4 text-xs leading-6 text-[#E6BD69]">
-                <code>{challenge.code}</code>
+              <pre className="mt-5 block w-full max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-white/[0.07] bg-[#09090C] p-3 text-xs leading-6 text-[#E6BD69] sm:p-4">
+                <code className="block w-max min-w-full">{challenge.code}</code>
               </pre>
 
-              <div className="mt-5 space-y-2.5">
+              <div className="mt-5 min-w-0 space-y-2.5">
                 {challenge.options.map((option, optionIndex) => {
                   const selected = answers[challenge.id] === option;
 
                   return (
                     <label
                       key={option}
-                      className={`flex items-start gap-3 rounded-xl border p-3 text-sm transition ${
+                      className={`flex min-w-0 items-start gap-3 rounded-xl border p-3 text-sm transition ${
                         selected
                           ? "border-[#D6A84B]/50 bg-[#D6A84B]/[0.07] text-white"
                           : "border-white/[0.07] bg-white/1.5 text-white/65 hover:border-white/20"
@@ -438,10 +443,10 @@ export default function Challenges() {
                             [challenge.id]: option,
                           }))
                         }
-                        className="mt-0.5 accent-[#D6A84B]"
+                        className="mt-0.5 shrink-0 accent-[#D6A84B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BD69]"
                       />
 
-                      <span className="min-w-0 wrap-break-word">
+                      <span className="min-w-0 flex-1 wrap-break-word">
                         <span className="mr-2 text-xs text-white/30">
                           {String.fromCharCode(65 + optionIndex)}.
                         </span>
@@ -461,7 +466,7 @@ export default function Challenges() {
                   type="button"
                   disabled={!answers[challenge.id] || isSubmitting || completed}
                   onClick={() => void submitAnswer(challenge)}
-                  className="rounded-xl bg-[#D6A84B] px-5 py-2.5 text-xs font-bold text-[#17130B] transition hover:bg-[#E6BD69] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="w-full rounded-xl bg-[#D6A84B] px-5 py-3 text-xs font-bold text-[#17130B] transition hover:bg-[#E6BD69] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6BD69] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:py-2.5"
                 >
                   {isSubmitting
                     ? "Checking..."
@@ -474,7 +479,7 @@ export default function Challenges() {
               {result && (
                 <div
                   aria-live="polite"
-                  className={`mt-5 rounded-xl border p-4 ${
+                  className={`mt-5 min-w-0 wrap-break-word rounded-xl border p-4 ${
                     result.correct
                       ? "border-emerald-400/20 bg-emerald-400/5"
                       : result.status && result.status !== 400
@@ -501,25 +506,25 @@ export default function Challenges() {
                   </p>
 
                   {result.error && (
-                    <p className="mt-2 text-xs leading-5 text-red-200/75">
+                    <p className="mt-2 wrap-break-word text-xs leading-5 text-red-200/75">
                       {result.error}
                     </p>
                   )}
 
                   {result.message && (
-                    <p className="mt-2 text-xs leading-5 text-white/60">
+                    <p className="mt-2 wrap-break-word text-xs leading-5 text-white/60">
                       {result.message}
                     </p>
                   )}
 
                   {result.explanation && (
-                    <p className="mt-3 text-xs leading-6 text-white/65">
+                    <p className="mt-3 wrap-break-word text-xs leading-6 text-white/65">
                       {result.explanation}
                     </p>
                   )}
 
                   {result.correct && result.pokemonName && (
-                    <p className="mt-2 text-xs text-[#E6BD69]">
+                    <p className="mt-2 wrap-break-word text-xs text-[#E6BD69]">
                       {result.pokemonName} gained {result.pokemonXp} XP. Level{" "}
                       {result.level}.
                     </p>

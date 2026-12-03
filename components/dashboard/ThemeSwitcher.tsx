@@ -57,6 +57,25 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     applyTheme(theme);
+
+    if (!document.body) return;
+
+    const observer = new MutationObserver(() => {
+      if (theme === "auto") {
+        applyTheme("auto");
+      }
+    });
+
+    observer.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-element-theme"],
+    });
+
+    return () => {
+      observer.disconnect();
+    };
   }, [theme, pathname]);
 
   function handleChange(value: string) {

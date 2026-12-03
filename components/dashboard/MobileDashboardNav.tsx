@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 type MobileDashboardNavProps = {
@@ -52,27 +52,63 @@ export default function MobileDashboardNav({
   activePage,
 }: MobileDashboardNavProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
   const activeLabel =
     navigation.find((item) => item.key === activePage)?.label ?? "Menu";
 
+  function closeMenu() {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    firstLinkRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
   return (
     <div className="relative shrink-0 lg:hidden">
       <button
+        ref={triggerRef}
         type="button"
         aria-label={
           isOpen ? "Close navigation menu" : `Open ${activeLabel} navigation`
         }
         aria-expanded={isOpen}
         aria-controls="mobile-dashboard-menu"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => {
+          if (isOpen) {
+            closeMenu();
+          } else {
+            setIsOpen(true);
+          }
+        }}
         className={`flex h-9 max-w-29 items-center gap-1.5 rounded-xl border px-2 transition ${
           isOpen
             ? "border-[#D6A84B]/40 bg-[#D6A84B]/10 text-[#E6BD69]"
             : "border-white/10 bg-white/3 text-white/75 hover:border-[#D6A84B]/30"
         }`}
       >
-        <span className="flex h-4 w-4 shrink-0 flex-col justify-center gap-1">
+        <span
+          aria-hidden="true"
+          className="flex h-4 w-4 shrink-0 flex-col justify-center gap-1"
+        >
           <span
             className={`h-[1.5px] w-4 rounded-full bg-current transition ${
               isOpen ? "translate-y-[5.5px] rotate-45" : ""
@@ -100,7 +136,7 @@ export default function MobileDashboardNav({
           <button
             type="button"
             aria-label="Close navigation menu"
-            onClick={() => setIsOpen(false)}
+            onClick={closeMenu}
             className="fixed inset-0 z-40 cursor-default"
           />
 
@@ -119,15 +155,16 @@ export default function MobileDashboardNav({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {navigation.map((item) => {
+              {navigation.map((item, index) => {
                 const isActive = activePage === item.key;
 
                 return (
                   <Link
                     key={item.key}
+                    ref={index === 0 ? firstLinkRef : undefined}
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeMenu}
                     className={`flex min-w-0 items-center gap-2 rounded-xl border px-3 py-3 text-xs font-semibold transition ${
                       isActive
                         ? "border-[#D6A84B]/20 bg-[#D6A84B]/10 text-[#E6BD69]"

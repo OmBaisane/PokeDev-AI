@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navigation = [
   { label: "Features", href: "#features", symbol: "✦" },
@@ -12,6 +12,32 @@ const navigation = [
 
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+
+  function closeMenu() {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    firstLinkRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#0B0B0D]/95 shadow-lg shadow-black/10 backdrop-blur-xl">
@@ -35,7 +61,6 @@ export default function SiteHeader() {
           />
         </Link>
 
-        {/* Desktop navigation */}
         <div className="hidden items-center gap-8 md:flex">
           {navigation.map((item) => (
             <Link
@@ -48,7 +73,6 @@ export default function SiteHeader() {
           ))}
         </div>
 
-        {/* Desktop actions */}
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/login"
@@ -66,23 +90,32 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        {/* Mobile hamburger */}
         <div className="relative shrink-0 md:hidden">
           <button
+            ref={triggerRef}
             type="button"
             aria-label={
               isOpen ? "Close navigation menu" : "Open navigation menu"
             }
             aria-expanded={isOpen}
             aria-controls="mobile-site-menu"
-            onClick={() => setIsOpen((open) => !open)}
+            onClick={() => {
+              if (isOpen) {
+                closeMenu();
+              } else {
+                setIsOpen(true);
+              }
+            }}
             className={`flex h-9 items-center gap-2 rounded-xl border px-3 transition ${
               isOpen
                 ? "border-[#D6A84B]/40 bg-[#D6A84B]/10 text-[#E6BD69]"
                 : "border-white/10 bg-white/3 text-white/75 hover:border-[#D6A84B]/30"
             }`}
           >
-            <span className="flex h-4 w-4 shrink-0 flex-col justify-center gap-1">
+            <span
+              aria-hidden="true"
+              className="flex h-4 w-4 shrink-0 flex-col justify-center gap-1"
+            >
               <span
                 className={`h-[1.5px] w-4 rounded-full bg-current transition ${
                   isOpen ? "translate-y-[5.5px] rotate-45" : ""
@@ -107,15 +140,13 @@ export default function SiteHeader() {
 
           {isOpen && (
             <>
-              {/* Outside click overlay */}
               <button
                 type="button"
                 aria-label="Close navigation menu"
-                onClick={() => setIsOpen(false)}
+                onClick={closeMenu}
                 className="fixed inset-0 z-40 cursor-default"
               />
 
-              {/* Dropdown menu */}
               <div
                 id="mobile-site-menu"
                 className="absolute right-0 top-full z-50 mt-3 w-[min(19rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#D6A84B]/20 bg-[#111114] p-3 shadow-2xl shadow-black/40"
@@ -130,11 +161,12 @@ export default function SiteHeader() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  {navigation.map((item) => (
+                  {navigation.map((item, index) => (
                     <Link
                       key={item.label}
+                      ref={index === 0 ? firstLinkRef : undefined}
                       href={item.href}
-                      onClick={() => setIsOpen(false)}
+                      onClick={closeMenu}
                       className="flex min-w-0 items-center gap-2 rounded-xl border border-white/5 bg-white/2 px-3 py-3 text-xs font-semibold text-white/60 transition hover:border-[#D6A84B]/20 hover:bg-[#D6A84B]/10 hover:text-[#E6BD69]"
                     >
                       <span className="shrink-0 text-base">{item.symbol}</span>
@@ -146,7 +178,7 @@ export default function SiteHeader() {
                 <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-3">
                   <Link
                     href="/login"
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeMenu}
                     className="flex items-center justify-center rounded-xl border border-white/10 px-3 py-3 text-xs font-semibold text-white/70 transition hover:border-[#D6A84B]/30 hover:text-white"
                   >
                     Log in
@@ -154,7 +186,7 @@ export default function SiteHeader() {
 
                   <Link
                     href="/register"
-                    onClick={() => setIsOpen(false)}
+                    onClick={closeMenu}
                     className="flex items-center justify-center gap-1 rounded-xl bg-[#D6A84B] px-3 py-3 text-xs font-bold text-[#17130B] transition hover:bg-[#E6BD69]"
                   >
                     Get started
