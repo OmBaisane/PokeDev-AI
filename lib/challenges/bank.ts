@@ -677,6 +677,203 @@ greet()`,
     explanation:
       "The decorator replaces greet with wrapper. Calling greet() runs wrapper, which prints Start before calling the original function.",
   },
+
+  // ─────────────────────────────────────────────
+  // JAVASCRIPT — BEGINNER (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "js-beginner-005",
+    language: "javascript",
+    difficulty: "beginner",
+    title: "Understand let and const",
+    type: "output",
+    prompt: "What happens when this code runs?",
+    code: `const score = 10;
+score = 20;
+console.log(score);`,
+    options: ["20", "10", "undefined", "TypeError"],
+    correctAnswer: "TypeError",
+    explanation:
+      "A variable declared with const cannot be reassigned. Attempting to assign a new value throws a TypeError.",
+  },
+
+  // ─────────────────────────────────────────────
+  // JAVASCRIPT — INTERMEDIATE (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "js-intermediate-005",
+    language: "javascript",
+    difficulty: "intermediate",
+    title: "Understand filter",
+    type: "output",
+    prompt: "What does this code print?",
+    code: `const numbers = [1, 2, 3, 4, 5];
+const result = numbers.filter((number) => number % 2 === 0);
+console.log(result);`,
+    options: ["[1, 3, 5]", "[2, 4]", "[1, 2, 3, 4, 5]", "[0, 2, 4]"],
+    correctAnswer: "[2, 4]",
+    explanation:
+      "filter() creates a new array containing only elements that pass the condition. Here, only even numbers are included.",
+  },
+
+  // ─────────────────────────────────────────────
+  // JAVASCRIPT — ADVANCED (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "js-advanced-005",
+    language: "javascript",
+    difficulty: "advanced",
+    title: "Understand Promise.all",
+    type: "output",
+    prompt: "What does Promise.all return when every promise resolves?",
+    code: `const tasks = [
+  Promise.resolve("A"),
+  Promise.resolve("B"),
+];
+
+Promise.all(tasks).then(console.log);`,
+    options: [
+      '["B", "A"]',
+      '["A", "B"]',
+      '"A", "B" as separate values',
+      "A rejected promise",
+    ],
+    correctAnswer: '["A", "B"]',
+    explanation:
+      "Promise.all resolves with an array of results in the same order as the input promises, regardless of their completion order.",
+  },
+
+  // ─────────────────────────────────────────────
+  // TYPESCRIPT — BEGINNER (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "ts-beginner-005",
+    language: "typescript",
+    difficulty: "beginner",
+    title: "Understand union types",
+    type: "implementation",
+    prompt:
+      "Which declaration allows a variable to store either a string or a number?",
+    code: `// Declare a value that accepts both types`,
+    options: [
+      "let value: string | number;",
+      "let value: string & number;",
+      "let value: string + number;",
+      "let value: union<string, number>;",
+    ],
+    correctAnswer: "let value: string | number;",
+    explanation:
+      "The pipe symbol creates a union type, allowing the variable to hold a value matching either string or number.",
+  },
+
+  // ─────────────────────────────────────────────
+  // TYPESCRIPT — INTERMEDIATE (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "ts-intermediate-005",
+    language: "typescript",
+    difficulty: "intermediate",
+    title: "Use readonly properties",
+    type: "implementation",
+    prompt:
+      "Which property declaration prevents reassignment after initialization?",
+    code: `interface Product {
+  // Declare an immutable id
+}`,
+    options: [
+      "id: readonly number;",
+      "readonly id: number;",
+      "constant id: number;",
+      "immutable id: number;",
+    ],
+    correctAnswer: "readonly id: number;",
+    explanation:
+      "The readonly modifier prevents a property from being reassigned after the object has been initialized.",
+  },
+
+  // ─────────────────────────────────────────────
+  // TYPESCRIPT — ADVANCED (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "ts-advanced-005",
+    language: "typescript",
+    difficulty: "advanced",
+    title: "Understand conditional types",
+    type: "implementation",
+    prompt: "What does this conditional type produce when T is string?",
+    code: `type IsString<T> = T extends string ? true : false;
+
+type Result = IsString<string>;`,
+    options: ["false", "true", "string", "never"],
+    correctAnswer: "true",
+    explanation:
+      "A conditional type checks whether T extends string. Since T is string, the true branch is selected.",
+  },
+
+  // ─────────────────────────────────────────────
+  // PYTHON — BEGINNER (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "py-beginner-005",
+    language: "python",
+    difficulty: "beginner",
+    title: "Understand dictionary keys",
+    type: "output",
+    prompt: "What does this code print?",
+    code: `person = {"name": "Alex", "age": 25}
+print(person["name"])`,
+    options: ["Alex", "name", "25", "KeyError"],
+    correctAnswer: "Alex",
+    explanation:
+      "Dictionary keys are used to access their associated values. The key name maps to the string Alex.",
+  },
+
+  // ─────────────────────────────────────────────
+  // PYTHON — INTERMEDIATE (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "py-intermediate-005",
+    language: "python",
+    difficulty: "intermediate",
+    title: "Understand lambda functions",
+    type: "output",
+    prompt: "What does this expression return?",
+    code: `multiply = lambda a, b: a * b
+print(multiply(4, 3))`,
+    options: ["7", "12", "43", "None"],
+    correctAnswer: "12",
+    explanation:
+      "A lambda creates a small anonymous function. Here it multiplies its two arguments, 4 and 3.",
+  },
+
+  // ─────────────────────────────────────────────
+  // PYTHON — ADVANCED (5)
+  // ─────────────────────────────────────────────
+  {
+    id: "py-advanced-005",
+    language: "python",
+    difficulty: "advanced",
+    title: "Understand exception handling",
+    type: "output",
+    prompt: "What does this code print?",
+    code: `try:
+    result = 10 / 0
+except ZeroDivisionError:
+    result = "Cannot divide"
+finally:
+    print("Finished")
+
+print(result)`,
+    options: [
+      "Finished followed by Cannot divide",
+      "Cannot divide followed by Finished",
+      "ZeroDivisionError",
+      "Finished only",
+    ],
+    correctAnswer: "Finished followed by Cannot divide",
+    explanation:
+      "Division by zero raises ZeroDivisionError, so the except block assigns the message. The finally block runs before execution continues to print the result.",
+  },
 ] as const;
 
 export type Challenge = (typeof challengeBank)[number];

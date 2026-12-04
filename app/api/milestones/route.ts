@@ -1,22 +1,27 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/dal";
+import { milestoneRateLimits } from "@/lib/auth/rate-limit";
 import { connectToDatabase } from "@/lib/db/mongoose";
-import { User } from "@/models/User";
-import { ProgressEvent } from "@/models/ProgressEvent";
-import { awardProgressionXp } from "@/lib/progression/reward-service";
 import {
   LEARNING_MILESTONES,
   isMilestoneEligible,
 } from "@/lib/progression/milestones";
+import { XP_REWARDS } from "@/lib/progression/config";
+import { awardProgressionXp } from "@/lib/progression/reward-service";
+
+import { ProgressEvent } from "@/models/ProgressEvent";
+import { User } from "@/models/User";
+
+const MAX_BODY_SIZE = 8 * 1024;
 
 const claimSchema = z.object({
   milestoneId: z.string().min(1).max(100),
 });
 
-function jsonError(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+function jsonError(message: string, status: number, headers?: HeadersInit) {
+  return NextResponse.json({ error: message }, { status, headers });
 }
 
 async function getAuthenticatedUser() {
@@ -63,32 +68,83 @@ export async function GET() {
 
     const milestones = LEARNING_MILESTONES.map((milestone) => ({
       ...milestone,
-      reward: 100,
+      reward: XP_REWARDS.milestone,
       completed: completedIds.has(milestone.id),
       eligible: isMilestoneEligible(milestone, progress),
     }));
 
-    return NextResponse.json({
-      milestones,
-      progress,
-      completedMilestones: user.completedMilestones ?? 0,
-    });
-  } catch {
+    return NextResponse.json(
+      {
+        milestones,
+        progress,
+        completedMilestones: user.completedMilestones ?? 0,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  } catch (error) {
+    console.error("Milestone loading failed:", error);
     return jsonError("Unable to load learning milestones.", 500);
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const auth = await getAuthenticatedUser();
 
     if ("error" in auth) return auth.error;
 
+    let rateLimitResult;
+
+    try {
+      rateLimitResult = await milestoneRateLimits.claim.limit(auth.user.id);
+    } catch (error) {
+      console.error("Milestone rate limit failed:", error);
+      return jsonError("Milestone service is temporarily unavailable.", 503);
+    }
+
+    if (!rateLimitResult.success) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((rateLimitResult.reset - Date.now()) / 1000),
+      );
+
+      return jsonError(
+        "Too many milestone claims. Please try again later.",
+        429,
+        {
+          "Retry-After": String(retryAfter),
+        },
+      );
+    }
+
     if (!request.headers.get("content-type")?.includes("application/json")) {
       return jsonError("Content-Type must be application/json.", 415);
     }
 
-    const body = await request.json().catch(() => null);
+    const contentLength = Number(request.headers.get("content-length"));
+
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) {
+      return jsonError("Request body is too large.", 413);
+    }
+
+    const rawBody = await request.text();
+
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE) {
+      return jsonError("Request body is too large.", 413);
+    }
+
+    let body: unknown;
+
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return jsonError("Invalid JSON request body.", 400);
+    }
+
     const validation = claimSchema.safeParse(body);
 
     if (!validation.success) {
@@ -150,7 +206,8 @@ export async function POST(request: NextRequest) {
       previousLevel: result.previousLevel,
       previousEvolutionStage: result.previousEvolutionStage,
     });
-  } catch {
+  } catch (error) {
+    console.error("Milestone claim failed:", error);
     return jsonError("Unable to claim milestone reward.", 500);
   }
 }

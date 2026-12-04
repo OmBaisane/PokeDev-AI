@@ -377,34 +377,32 @@ export async function POST(request: Request) {
       return jsonError("Invalid quest request.", 400);
     }
 
+    let rateLimitResult;
+
+    try {
+      rateLimitResult = await questRateLimits.claim.limit(auth.user.id);
+    } catch (error) {
+      console.error("Quest rate limit failed:", error);
+
+      return jsonError("Quest service is temporarily unavailable.", 503);
+    }
+
+    if (!rateLimitResult.success) {
+      const retryAfter = Math.max(
+        1,
+        Math.ceil((rateLimitResult.reset - Date.now()) / 1000),
+      );
+
+      return jsonError(
+        "Too many quest requests. Please try again later.",
+        429,
+        { "Retry-After": String(retryAfter) },
+      );
+    }
+
     await connectToDatabase();
 
     const data = validation.data;
-
-    if (data.action !== "login") {
-      let rateLimitResult;
-
-      try {
-        rateLimitResult = await questRateLimits.claim.limit(auth.user.id);
-      } catch (error) {
-        console.error("Quest rate limit failed:", error);
-
-        return jsonError("Quest service is temporarily unavailable.", 503);
-      }
-
-      if (!rateLimitResult.success) {
-        const retryAfter = Math.max(
-          1,
-          Math.ceil((rateLimitResult.reset - Date.now()) / 1000),
-        );
-
-        return jsonError(
-          "Too many quest requests. Please try again later.",
-          429,
-          { "Retry-After": String(retryAfter) },
-        );
-      }
-    }
 
     let result: Awaited<ReturnType<typeof claimReward>>;
 

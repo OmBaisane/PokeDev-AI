@@ -140,13 +140,11 @@ export async function POST(request: Request) {
     }
 
     if (parsed.data.answer !== challenge.correctAnswer) {
-      return NextResponse.json(
-        {
-          correct: false,
-          error: "Not quite. Review the question and try again.",
-        },
-        { status: 400 },
-      );
+      return NextResponse.json({
+        correct: false,
+        error: "Not quite. Review the explanation and try again.",
+        explanation: challenge.explanation,
+      });
     }
 
     const reward = await awardProgressionXp({

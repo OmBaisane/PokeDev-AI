@@ -59,3 +59,10 @@ export const questRateLimits = {
     Ratelimit.slidingWindow(10, "15 m"),
   ),
 };
+
+export const milestoneRateLimits = {
+  claim: createAuthLimiter(
+    "pokedev:milestones:claim",
+    Ratelimit.slidingWindow(20, "15 m"),
+  ),
+};
