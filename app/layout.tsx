@@ -79,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-scroll-behavior="smooth">
       <body
         className={`${spaceGrotesk.variable} ${inter.variable} ${jetBrainsMono.variable} min-h-screen bg-[#0B0B0D] font-sans text-[#F5F2E9] antialiased`}
       >
