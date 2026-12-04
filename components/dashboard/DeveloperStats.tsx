@@ -45,6 +45,7 @@ type DeveloperStatsData = {
     intermediate: number;
     advanced: number;
   };
+  challengeLanguages: LanguageStat[];
   xpBreakdown: BreakdownStat[];
   activityTrend: ActivityDay[];
   recentActivity: RecentActivity[];
@@ -68,7 +69,9 @@ function formatLabel(value: string | null | undefined) {
 function formatDate(value: string, options?: Intl.DateTimeFormatOptions) {
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -80,7 +83,9 @@ function formatDate(value: string, options?: Intl.DateTimeFormatOptions) {
 function formatDateTime(value: string) {
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
+  if (Number.isNaN(date.getTime())) {
+    return "Date unavailable";
+  }
 
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
@@ -93,6 +98,7 @@ function formatDateTime(value: string) {
 
 function getBarWidth(value: number, maximum: number) {
   if (maximum <= 0 || value <= 0) return "0%";
+
   return `${Math.max(3, Math.min(100, (value / maximum) * 100))}%`;
 }
 
@@ -110,6 +116,7 @@ function SectionTitle({
   return (
     <div className="mb-5">
       <h2 className="text-base font-bold text-[#F5F2E9]">{title}</h2>
+
       <p className={`mt-1 text-xs leading-relaxed ${mutedText}`}>
         {description}
       </p>
@@ -132,11 +139,14 @@ function StatCard({
     <div className="rounded-2xl border border-white/[0.07] bg-[#111113] p-5">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-[#A6A6AE]">{label}</span>
+
         <span className="text-lg text-[#D6A84B]">{symbol}</span>
       </div>
+
       <p className="mt-3 text-2xl font-bold tracking-tight text-[#F5F2E9]">
         {value}
       </p>
+
       <p className="mt-1 text-[11px] text-white/35">{detail}</p>
     </div>
   );
@@ -173,6 +183,7 @@ function BreakdownBars({
               <span className="truncate font-medium text-white/75">
                 {formatLabel(label)}
               </span>
+
               <span className="shrink-0 tabular-nums text-[#E6BD69]">
                 {value.toLocaleString("en-IN")}
                 {valueKey === "xp" ? " XP" : ""}
@@ -182,7 +193,9 @@ function BreakdownBars({
             <div className="h-2 overflow-hidden rounded-full bg-white/6">
               <div
                 className="h-full rounded-full bg-linear-to-r from-[#B88935] to-[#E6BD69] transition-all duration-500"
-                style={{ width: getBarWidth(value, maximum) }}
+                style={{
+                  width: getBarWidth(value, maximum),
+                }}
               />
             </div>
           </div>
@@ -266,7 +279,9 @@ function ActivityChart({ data }: { data: ActivityDay[] }) {
 
           <div className="mt-3 flex justify-between text-[10px] text-white/30">
             <span>{safeData[0] ? formatDate(safeData[0].date) : ""}</span>
+
             <span>Last 30 days</span>
+
             <span>
               {safeData.at(-1) ? formatDate(safeData.at(-1)!.date) : ""}
             </span>
@@ -298,6 +313,7 @@ function LoadingState() {
 
 export default function DeveloperStats() {
   const [stats, setStats] = useState<DeveloperStatsData | null>(null);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -333,12 +349,13 @@ export default function DeveloperStats() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
 
     async function fetchStats() {
       try {
         const response = await fetch("/api/developer-stats", {
           cache: "no-store",
+          signal: controller.signal,
         });
 
         const result = await response.json();
@@ -351,20 +368,20 @@ export default function DeveloperStats() {
           );
         }
 
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setStats(result as DeveloperStatsData);
           setError("");
         }
       } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Something went wrong while loading stats.",
-          );
-        }
+        if (controller.signal.aborted) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong while loading stats.",
+        );
       } finally {
-        if (!cancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -373,12 +390,14 @@ export default function DeveloperStats() {
     void fetchStats();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, []);
 
   const averageXp = useMemo(() => {
-    if (!stats || stats.overview.totalActivities === 0) return 0;
+    if (!stats || stats.overview.totalActivities === 0) {
+      return 0;
+    }
 
     return Math.round(stats.overview.totalXp / stats.overview.totalActivities);
   }, [stats]);
@@ -389,7 +408,9 @@ export default function DeveloperStats() {
     [stats],
   );
 
-  if (loading) return <LoadingState />;
+  if (loading) {
+    return <LoadingState />;
+  }
 
   if (error || !stats) {
     return (
@@ -417,12 +438,14 @@ export default function DeveloperStats() {
     overview,
     languages,
     challenges,
+    challengeLanguages,
     xpBreakdown,
     activityTrend,
     recentActivity,
   } = stats;
 
   const safeLanguages = languages ?? [];
+  const safeChallengeLanguages = challengeLanguages ?? [];
   const safeXpBreakdown = xpBreakdown ?? [];
   const safeActivityTrend = activityTrend ?? [];
   const safeRecentActivity = recentActivity ?? [];
@@ -468,14 +491,14 @@ export default function DeveloperStats() {
         <StatCard
           label="Total Activities"
           value={overview.totalActivities.toLocaleString("en-IN")}
-          detail="Analyses + challenges"
+          detail="Analyses + progression rewards"
           symbol="⌘"
         />
 
         <StatCard
           label="Languages Explored"
           value={safeLanguages.length}
-          detail="Languages with analyses"
+          detail="Lifetime saved analyses"
           symbol="⌁"
         />
 
@@ -583,14 +606,14 @@ export default function DeveloperStats() {
         <div className={panelClass}>
           <SectionTitle
             title="Challenge Languages"
-            description="Challenge language statistics will appear here when available."
+            description="Languages used in your completed coding challenges."
           />
 
           <BreakdownBars
-            items={[]}
+            items={safeChallengeLanguages}
             labelKey="language"
             valueKey="count"
-            emptyMessage="Challenge language breakdown is not available yet."
+            emptyMessage="Complete a coding challenge to see your language breakdown."
           />
         </div>
       </section>

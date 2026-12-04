@@ -71,9 +71,19 @@ export async function analyzeCode(
     max_completion_tokens: 1500,
   });
 
-  const responseText = response.choices[0]?.message.content;
+  const choice = response.choices[0];
 
-  if (!responseText) {
+  if (!choice) {
+    throw new Error("Groq returned no completion choices.");
+  }
+
+  if (choice.finish_reason === "length") {
+    throw new Error("Groq response was truncated due to the token limit.");
+  }
+
+  const responseText = choice.message.content;
+
+  if (!responseText || !responseText.trim()) {
     throw new Error("Groq returned an empty response.");
   }
 
@@ -85,5 +95,12 @@ export async function analyzeCode(
     throw new Error("Groq returned an invalid JSON response.");
   }
 
-  return debugAnalysisResponseSchema.parse(parsedResponse);
+  const validationResult =
+    debugAnalysisResponseSchema.safeParse(parsedResponse);
+
+  if (!validationResult.success) {
+    throw new Error("Groq returned a response that failed schema validation.");
+  }
+
+  return validationResult.data;
 }

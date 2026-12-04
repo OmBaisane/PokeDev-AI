@@ -13,6 +13,21 @@ function jsonError(message: string, status: number, headers?: HeadersInit) {
   return NextResponse.json({ error: message }, { status, headers });
 }
 
+/**
+ * Sanitize provider diagnostic strings before writing them to server logs.
+ * Never log API keys, bearer tokens, or complete provider responses.
+ */
+function sanitizeProviderDiagnostic(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  return value
+    .replace(/gsk_[a-zA-Z0-9_-]+/gi, "[REDACTED_API_KEY]")
+    .replace(/Bearer\s+\S+/gi, "Bearer [REDACTED]")
+    .slice(0, 300);
+}
+
 export async function POST(request: NextRequest) {
   if (!request.headers.get("content-type")?.includes("application/json")) {
     return jsonError("Content-Type must be application/json.", 415);
@@ -108,6 +123,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Apply per-user AI analysis rate limiting.
   let rateLimitResult;
 
   try {
@@ -127,6 +143,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  // Generate the AI analysis.
   let result;
 
   try {
@@ -137,10 +154,10 @@ export async function POST(request: NextRequest) {
         ? (error as {
             name?: unknown;
             status?: unknown;
-            code?: unknown;
             headers?: {
               get?: (name: string) => string | null;
             };
+            error?: unknown;
           })
         : {};
 
@@ -149,14 +166,36 @@ export async function POST(request: NextRequest) {
         ? providerError.status
         : undefined;
 
+    const errorBody =
+      typeof providerError.error === "object" && providerError.error !== null
+        ? (providerError.error as {
+            message?: unknown;
+            type?: unknown;
+            code?: unknown;
+            param?: unknown;
+            error?: {
+              message?: unknown;
+              type?: unknown;
+              code?: unknown;
+              param?: unknown;
+            };
+          })
+        : undefined;
+
+    // Groq SDK APIError.error contains the provider response body.
+    // Some response bodies nest diagnostic fields inside another error object.
+    const details = errorBody?.error ?? errorBody;
+
     console.error("[AI analysis] Provider request failed:", {
       name:
         typeof providerError.name === "string"
           ? providerError.name
           : "UnknownError",
       status,
-      code:
-        typeof providerError.code === "string" ? providerError.code : undefined,
+      message: sanitizeProviderDiagnostic(details?.message),
+      type: sanitizeProviderDiagnostic(details?.type),
+      code: sanitizeProviderDiagnostic(details?.code),
+      param: sanitizeProviderDiagnostic(details?.param),
     });
 
     if (status === 429) {
@@ -195,6 +234,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Persist the completed analysis.
   let savedAnalysis;
 
   try {
@@ -212,6 +252,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Award progression XP separately so a reward failure does not
+  // discard an otherwise successful analysis.
   let progressionReward = null;
 
   try {

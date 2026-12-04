@@ -25,14 +25,22 @@ type MilestoneResponse = {
   completedMilestones: number;
 };
 
-async function fetchMilestoneData(): Promise<MilestoneResponse> {
+async function fetchMilestoneData(
+  signal?: AbortSignal,
+): Promise<MilestoneResponse> {
   const response = await fetch("/api/milestones", {
     cache: "no-store",
+    signal,
   });
+
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result.error || "Unable to load milestones.");
+    throw new Error(
+      typeof result.error === "string"
+        ? result.error
+        : "Unable to load milestones.",
+    );
   }
 
   return result;
@@ -62,44 +70,57 @@ export default function LearningMilestones() {
   const { celebration, showProgressCelebration, dismissCelebration } =
     useProgressCelebration();
 
-  const loadMilestones = useCallback(async () => {
-    try {
-      const result = await fetchMilestoneData();
-      setData(result);
-      setError("");
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load learning milestones.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadMilestones = useCallback(
+    async (showLoading = false, signal?: AbortSignal) => {
+      if (showLoading) {
+        setLoading(true);
+      }
 
-  // Initial loading is kept inside the async effect callback.
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadInitialMilestones() {
       try {
-        const result = await fetchMilestoneData();
+        const result = await fetchMilestoneData(signal);
 
-        if (!cancelled) {
+        if (!signal?.aborted) {
           setData(result);
           setError("");
         }
       } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load learning milestones.",
-          );
-        }
+        if (signal?.aborted) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load learning milestones.",
+        );
       } finally {
-        if (!cancelled) {
+        if (!signal?.aborted) {
+          setLoading(false);
+        }
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadInitialMilestones() {
+      try {
+        const result = await fetchMilestoneData(controller.signal);
+
+        if (!controller.signal.aborted) {
+          setData(result);
+          setError("");
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load learning milestones.",
+        );
+      } finally {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -107,9 +128,7 @@ export default function LearningMilestones() {
 
     void loadInitialMilestones();
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, []);
 
   async function handleClaim(milestoneId: string) {
@@ -241,7 +260,7 @@ export default function LearningMilestones() {
           {error}
           <button
             type="button"
-            onClick={() => void loadMilestones()}
+            onClick={() => void loadMilestones(true)}
             className="ml-3 font-semibold underline underline-offset-4"
           >
             Retry

@@ -165,18 +165,16 @@ export default function Profile({ user, trainerProgress }: ProfileProps) {
     setError("");
     setMessage("");
 
-    setFeaturedBadges((current) => {
-      if (current.includes(id)) {
-        return current.filter((badgeId) => badgeId !== id);
-      }
+    if (!featuredBadges.includes(id) && featuredBadges.length >= 3) {
+      setError("You can showcase a maximum of three badges.");
+      return;
+    }
 
-      if (current.length >= 3) {
-        setError("You can showcase a maximum of three badges.");
-        return current;
-      }
-
-      return [...current, id];
-    });
+    setFeaturedBadges((current) =>
+      current.includes(id)
+        ? current.filter((badgeId) => badgeId !== id)
+        : [...current, id],
+    );
   }
 
   function saveTrainerName() {

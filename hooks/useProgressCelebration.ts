@@ -32,6 +32,10 @@ function isPokemonName(value: unknown): value is PokemonName {
   return value === "Pyronix" || value === "Aquavex" || value === "Thornyx";
 }
 
+function isValidNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
 export function useProgressCelebration() {
   const [celebration, setCelebration] =
     useState<ProgressCelebrationData | null>(null);
@@ -43,21 +47,31 @@ export function useProgressCelebration() {
       const isNewReward =
         payload.awarded === true ||
         (payload.success === true && payload.alreadyClaimed === false) ||
-        (payload.correct === true && payload.alreadyCompleted === false) ||
-        (payload.success === true && payload.alreadyCompleted === false);
+        (payload.success === true && payload.alreadyCompleted === false) ||
+        (payload.correct === true && payload.alreadyCompleted === false);
 
       if (
         !isNewReward ||
         payload.alreadyClaimed === true ||
         payload.alreadyAwarded === true ||
         payload.alreadyCompleted === true ||
-        typeof payload.xpAwarded !== "number" ||
+        !isValidNumber(payload.xpAwarded) ||
         payload.xpAwarded <= 0 ||
         !isPokemonName(payload.pokemonName) ||
-        typeof payload.previousLevel !== "number" ||
-        typeof payload.previousEvolutionStage !== "number" ||
-        typeof payload.level !== "number" ||
-        typeof payload.evolutionStage !== "number"
+        !isValidNumber(payload.previousLevel) ||
+        !isValidNumber(payload.previousEvolutionStage) ||
+        !isValidNumber(payload.level) ||
+        !isValidNumber(payload.evolutionStage) ||
+        !Number.isInteger(payload.previousLevel) ||
+        !Number.isInteger(payload.previousEvolutionStage) ||
+        !Number.isInteger(payload.level) ||
+        !Number.isInteger(payload.evolutionStage) ||
+        payload.previousLevel < 1 ||
+        payload.level < payload.previousLevel ||
+        payload.previousEvolutionStage < 1 ||
+        payload.previousEvolutionStage > 3 ||
+        payload.evolutionStage < payload.previousEvolutionStage ||
+        payload.evolutionStage > 3
       ) {
         return;
       }

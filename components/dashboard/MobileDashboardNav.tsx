@@ -21,12 +21,7 @@ const navigation = [
     key: "challenges",
     symbol: "⚡",
   },
-  {
-    label: "Quests",
-    href: "/dashboard/quests",
-    key: "quests",
-    symbol: "🎯",
-  },
+  { label: "Quests", href: "/dashboard/quests", key: "quests", symbol: "🎯" },
   {
     label: "Milestones",
     href: "/dashboard/milestones",
@@ -45,12 +40,7 @@ const navigation = [
     key: "stats",
     symbol: "📊",
   },
-  {
-    label: "History",
-    href: "/dashboard/history",
-    key: "history",
-    symbol: "◷",
-  },
+  { label: "History", href: "/dashboard/history", key: "history", symbol: "◷" },
   {
     label: "Profile",
     href: "/dashboard/profile",
@@ -88,13 +78,11 @@ export default function MobileDashboardNav({
 
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
   return (
-    <div className="relative shrink-0 lg:hidden">
+    <div className="relative shrink-0 2xl:hidden">
       <button
         ref={triggerRef}
         type="button"
@@ -104,13 +92,10 @@ export default function MobileDashboardNav({
         aria-expanded={isOpen}
         aria-controls="mobile-dashboard-menu"
         onClick={() => {
-          if (isOpen) {
-            closeMenu();
-          } else {
-            setIsOpen(true);
-          }
+          if (isOpen) closeMenu();
+          else setIsOpen(true);
         }}
-        className={`flex h-9 max-w-29 items-center gap-1.5 rounded-xl border px-2 transition ${
+        className={`flex h-9 max-w-36 items-center gap-2 rounded-xl border px-3 transition ${
           isOpen
             ? "border-[#D6A84B]/40 bg-[#D6A84B]/10 text-[#E6BD69]"
             : "border-white/10 bg-white/3 text-white/75 hover:border-[#D6A84B]/30"
@@ -121,19 +106,13 @@ export default function MobileDashboardNav({
           className="flex h-4 w-4 shrink-0 flex-col justify-center gap-1"
         >
           <span
-            className={`h-[1.5px] w-4 rounded-full bg-current transition ${
-              isOpen ? "translate-y-[5.5px] rotate-45" : ""
-            }`}
+            className={`h-[1.5px] w-4 rounded-full bg-current transition ${isOpen ? "translate-y-[5.5px] rotate-45" : ""}`}
           />
           <span
-            className={`h-[1.5px] w-4 rounded-full bg-current transition ${
-              isOpen ? "scale-x-0 opacity-0" : ""
-            }`}
+            className={`h-[1.5px] w-4 rounded-full bg-current transition ${isOpen ? "scale-x-0 opacity-0" : ""}`}
           />
           <span
-            className={`h-[1.5px] w-4 rounded-full bg-current transition ${
-              isOpen ? "translate-y-[-5.5px] -rotate-45" : ""
-            }`}
+            className={`h-[1.5px] w-4 rounded-full bg-current transition ${isOpen ? "translate-y-[-5.5px] -rotate-45" : ""}`}
           />
         </span>
 
@@ -158,7 +137,7 @@ export default function MobileDashboardNav({
           >
             <div className="mb-3 border-b border-white/[0.07] px-2 pb-3">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D6A84B]">
-                PokéDev navigation
+                PokeDev navigation
               </p>
               <p className="mt-1 text-xs text-white/35">
                 Choose your next destination

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 
 import { POKEMON_EVOLUTION } from "@/lib/progression/config";
@@ -50,7 +52,71 @@ const evolutionGifs: Record<
 };
 
 export default function ProgressCelebration({ celebration, onClose }: Props) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!celebration) return;
+
+    const previouslyFocusedElement =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    closeButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusableElements = document.querySelectorAll<HTMLElement>(
+        ".progress-celebration-card button:not([disabled]), .progress-celebration-card [href], .progress-celebration-card input:not([disabled]), .progress-celebration-card select:not([disabled]), .progress-celebration-card textarea:not([disabled]), .progress-celebration-card [tabindex]:not([tabindex='-1'])",
+      );
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (!firstElement || !lastElement) {
+        event.preventDefault();
+        return;
+      }
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+
+      if (previouslyFocusedElement?.isConnected) {
+        previouslyFocusedElement.focus();
+      }
+    };
+  }, [celebration, onClose]);
+
   if (!celebration) return null;
+
+  if (
+    !Number.isInteger(celebration.evolutionStage) ||
+    celebration.evolutionStage < 1 ||
+    celebration.evolutionStage > 3 ||
+    !Number.isInteger(celebration.previousEvolutionStage) ||
+    celebration.previousEvolutionStage < 1 ||
+    celebration.previousEvolutionStage > 3
+  ) {
+    return null;
+  }
 
   const stages = POKEMON_EVOLUTION[celebration.pokemonName].stages;
 
@@ -65,7 +131,6 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
   if (!currentPokemon) return null;
 
   const isEvolution = celebration.kind === "evolution";
-
   const currentStageIndex = celebration.evolutionStage - 1;
 
   const pokemonImage =
@@ -83,16 +148,17 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
 
   const celebrationImage = evolutionGif ?? pokemonImage;
 
-  return (
+  return createPortal(
     <div
-      className="progress-celebration-backdrop fixed inset-0 z-100 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className="progress-celebration-backdrop fixed inset-0 z-9999 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md"
       role="presentation"
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="progress-celebration-title"
-        className="progress-celebration-card relative w-full max-w-md overflow-hidden rounded-3xl border border-[#D6A84B]/30 bg-[#111113] p-7 text-center shadow-[0_25px_100px_rgba(0,0,0,0.65)] sm:p-9"
+        aria-describedby="progress-celebration-description"
+        className="progress-celebration-card relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-[#D6A84B]/30 bg-[#111113] p-7 text-center shadow-[0_25px_100px_rgba(0,0,0,0.65)] sm:p-9"
       >
         <div
           aria-hidden="true"
@@ -150,7 +216,10 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
                 {currentPokemon.name}!
               </p>
 
-              <p className="mt-3 text-sm text-white/50">
+              <p
+                id="progress-celebration-description"
+                className="mt-3 text-sm text-white/50"
+              >
                 Your companion has reached a new evolution stage.
               </p>
             </>
@@ -160,7 +229,10 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
                 Level {celebration.level}
               </p>
 
-              <p className="mt-3 text-sm text-white/50">
+              <p
+                id="progress-celebration-description"
+                className="mt-3 text-sm text-white/50"
+              >
                 {currentPokemon.name} is getting stronger. Keep training!
               </p>
             </>
@@ -193,8 +265,8 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
-            autoFocus
             onClick={onClose}
             className="mt-8 w-full rounded-xl bg-[#D6A84B] px-5 py-3.5 text-sm font-extrabold text-[#17130B] transition hover:bg-[#E6BD69]"
           >
@@ -202,6 +274,7 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

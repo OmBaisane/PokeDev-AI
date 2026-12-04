@@ -29,9 +29,10 @@ export async function GET() {
 
     const userObjectId = new mongoose.Types.ObjectId(user.id);
 
+    // Use UTC consistently for activity aggregation and date labels.
     const periodStart = new Date();
-    periodStart.setDate(periodStart.getDate() - ACTIVITY_PERIOD_DAYS);
-    periodStart.setHours(0, 0, 0, 0);
+    periodStart.setUTCHours(0, 0, 0, 0);
+    periodStart.setUTCDate(periodStart.getUTCDate() - ACTIVITY_PERIOD_DAYS + 1);
 
     const [
       languageResults,
@@ -40,12 +41,14 @@ export async function GET() {
       activityResults,
       recentAnalyses,
       recentProgressEvents,
+      totalAnalyses,
+      totalMilestones,
     ] = await Promise.all([
+      // Lifetime language breakdown.
       DebugAnalysis.aggregate([
         {
           $match: {
             userId: userObjectId,
-            createdAt: { $gte: periodStart },
           },
         },
         {
@@ -57,6 +60,7 @@ export async function GET() {
         { $sort: { count: -1 } },
       ]),
 
+      // Lifetime XP breakdown.
       ProgressEvent.aggregate([
         { $match: { userId: userObjectId } },
         {
@@ -68,6 +72,7 @@ export async function GET() {
         },
       ]),
 
+      // All challenge completion events.
       ProgressEvent.find({
         userId: userObjectId,
         sourceType: "challenge",
@@ -76,6 +81,7 @@ export async function GET() {
         .sort({ createdAt: -1 })
         .lean(),
 
+      // Last 30 UTC days of analysis activity.
       DebugAnalysis.aggregate([
         {
           $match: {
@@ -89,6 +95,7 @@ export async function GET() {
               $dateToString: {
                 format: "%Y-%m-%d",
                 date: "$createdAt",
+                timezone: "UTC",
               },
             },
             analyses: { $sum: 1 },
@@ -97,12 +104,14 @@ export async function GET() {
         { $sort: { _id: 1 } },
       ]),
 
+      // Latest saved analyses.
       DebugAnalysis.find({ userId: userObjectId })
-        .select("language createdAt")
+        .select("_id language createdAt")
         .sort({ createdAt: -1 })
         .limit(RECENT_ACTIVITY_LIMIT)
         .lean(),
 
+      // Latest non-analysis reward events.
       ProgressEvent.find({
         userId: userObjectId,
         sourceType: {
@@ -119,6 +128,15 @@ export async function GET() {
         .sort({ createdAt: -1 })
         .limit(RECENT_ACTIVITY_LIMIT)
         .lean(),
+
+      DebugAnalysis.countDocuments({
+        userId: userObjectId,
+      }),
+
+      ProgressEvent.countDocuments({
+        userId: userObjectId,
+        sourceType: "milestone",
+      }),
     ]);
 
     // XP breakdown by reward source.
@@ -132,7 +150,7 @@ export async function GET() {
     };
 
     for (const result of xpResults) {
-      if (result._id in xpCounts) {
+      if (Object.hasOwn(xpCounts, result._id)) {
         xpCounts[result._id] = {
           xp: result.xp,
           count: result.count,
@@ -147,17 +165,31 @@ export async function GET() {
       advanced: 0,
     };
 
+    const challengeLanguageCounts = new Map<string, number>();
+
     for (const event of challengeEvents) {
       const challenge = challengeBank.find(
         (item) => item.id === event.sourceId,
       );
 
-      if (challenge && challenge.difficulty in challengeCounts) {
+      if (!challenge) continue;
+
+      if (Object.hasOwn(challengeCounts, challenge.difficulty)) {
         challengeCounts[challenge.difficulty] += 1;
       }
+
+      challengeLanguageCounts.set(
+        challenge.language,
+        (challengeLanguageCounts.get(challenge.language) ?? 0) + 1,
+      );
     }
 
-    // Activity trend for the last 30 days.
+    const challengeLanguages = Array.from(
+      challengeLanguageCounts,
+      ([language, count]) => ({ language, count }),
+    ).sort((a, b) => b.count - a.count);
+
+    // Activity trend for the last 30 UTC days.
     const activityMap = new Map<
       string,
       { analyses: number; challenges: number }
@@ -184,6 +216,7 @@ export async function GET() {
             $dateToString: {
               format: "%Y-%m-%d",
               date: "$createdAt",
+              timezone: "UTC",
             },
           },
           challenges: { $sum: 1 },
@@ -209,7 +242,8 @@ export async function GET() {
 
     for (let i = ACTIVITY_PERIOD_DAYS - 1; i >= 0; i--) {
       const date = new Date();
-      date.setDate(date.getDate() - i);
+      date.setUTCHours(0, 0, 0, 0);
+      date.setUTCDate(date.getUTCDate() - i);
 
       const dateKey = date.toISOString().slice(0, 10);
       const activity = activityMap.get(dateKey);
@@ -221,13 +255,32 @@ export async function GET() {
       });
     }
 
-    // Recent analysis activity.
+    // Match each recent analysis with its own reward event.
+    const recentAnalysisIds = recentAnalyses.map((analysis) =>
+      analysis._id.toString(),
+    );
+
+    const analysisRewardEvents =
+      recentAnalysisIds.length > 0
+        ? await ProgressEvent.find({
+            userId: userObjectId,
+            sourceType: "analysis",
+            sourceId: { $in: recentAnalysisIds },
+          })
+            .select("sourceId xpAwarded")
+            .lean()
+        : [];
+
+    const analysisXpById = new Map(
+      analysisRewardEvents.map((event) => [event.sourceId, event.xpAwarded]),
+    );
+
     const analysisActivity = recentAnalyses.map((analysis) => ({
       type: "analysis",
       title: "Code Analysis",
       description: `${analysis.language} code analyzed`,
       language: analysis.language,
-      xpAwarded: xpCounts.analysis.count > 0 ? 10 : 0,
+      xpAwarded: analysisXpById.get(analysis._id.toString()) ?? 0,
       createdAt: analysis.createdAt.toISOString(),
     }));
 
@@ -256,7 +309,6 @@ export async function GET() {
 
       if (event.sourceType === "daily-quest") {
         const questId = event.sourceId.split(":").slice(1).join(":");
-
         const quest = DAILY_QUESTS.find((item) => item.id === questId);
 
         title = quest?.title ?? "Daily Quest";
@@ -270,7 +322,6 @@ export async function GET() {
 
       if (event.sourceType === "weekly-quest") {
         const questId = event.sourceId.split(":").slice(1).join(":");
-
         const quest = WEEKLY_QUESTS.find((item) => item.id === questId);
 
         title = quest?.title ?? "Weekly Quest";
@@ -299,21 +350,22 @@ export async function GET() {
       count: result.count,
     }));
 
-    const totalAnalyses = await DebugAnalysis.countDocuments({
-      userId: userObjectId,
-    });
-
     const totalChallenges = challengeEvents.length;
-
-    const totalMilestones = await ProgressEvent.countDocuments({
-      userId: userObjectId,
-      sourceType: "milestone",
-    });
 
     const totalXp = Object.values(xpCounts).reduce(
       (total, item) => total + item.xp,
       0,
     );
+
+    const totalRewardEvents = Object.values(xpCounts).reduce(
+      (total, item) => total + item.count,
+      0,
+    );
+
+    // Analysis rewards belong to analyses, so don't count them twice.
+    const nonAnalysisRewardEvents = totalRewardEvents - xpCounts.analysis.count;
+
+    const totalActivities = totalAnalyses + nonAnalysisRewardEvents;
 
     const xpBreakdown = Object.entries(xpCounts).map(([source, data]) => ({
       source,
@@ -327,10 +379,11 @@ export async function GET() {
         totalAnalyses,
         totalChallenges,
         totalMilestones,
-        totalActivities: totalAnalyses + totalChallenges,
+        totalActivities,
       },
       languages,
       challenges: challengeCounts,
+      challengeLanguages,
       xpBreakdown,
       activityTrend,
       recentActivity,
