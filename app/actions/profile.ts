@@ -38,7 +38,7 @@ export async function updateTrainerNameAction(name: unknown) {
   const updatedUser = await User.findOneAndUpdate(
     { _id: user.id, isActive: true },
     { $set: { name: parsed.data } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   )
     .select("name")
     .lean();

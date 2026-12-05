@@ -248,7 +248,7 @@ export async function awardProgressionXp(
         user._id,
         updateOperations,
         {
-          new: true,
+          returnDocument: "after",
           session,
           runValidators: true,
         },

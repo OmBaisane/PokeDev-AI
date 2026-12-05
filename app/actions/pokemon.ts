@@ -33,7 +33,7 @@ export async function selectPokemonAction(pokemon: unknown) {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     },
   )
