@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 
-import { requireUser } from "@/lib/auth/permissions";
+import { readJsonBody } from "@/lib/http/read-json-body";
+import { getCurrentUser } from "@/lib/auth/dal";
 import { challengeBank } from "@/lib/challenges/bank";
 import { challengeRateLimits } from "@/lib/auth/rate-limit";
 import { awardProgressionXp } from "@/lib/progression/reward-service";
+import { connectToDatabase } from "@/lib/db/mongoose";
 
 import { ProgressEvent } from "@/models/ProgressEvent";
-import { connectToDatabase } from "@/lib/db/mongoose";
 
 const MAX_BODY_SIZE = 8 * 1024;
 
@@ -22,7 +23,11 @@ function jsonError(message: string, status: number, headers?: HeadersInit) {
 
 export async function GET() {
   try {
-    const user = await requireUser();
+    const user = await getCurrentUser();
+
+    if (!user) {
+      return jsonError("Authentication required.", 401);
+    }
 
     await connectToDatabase();
 
@@ -67,8 +72,10 @@ export async function GET() {
       challenges,
       completedChallengeIds,
     });
-  } catch {
-    return jsonError("Unable to load challenges.", 401);
+  } catch (error) {
+    console.error("Challenge retrieval failed:", error);
+
+    return jsonError("Unable to load challenges.", 500);
   }
 }
 
@@ -76,8 +83,12 @@ export async function POST(request: Request) {
   let user;
 
   try {
-    user = await requireUser();
+    user = await getCurrentUser();
   } catch {
+    return jsonError("Authentication service is temporarily unavailable.", 503);
+  }
+
+  if (!user) {
     return jsonError("Authentication required.", 401);
   }
 
@@ -104,28 +115,14 @@ export async function POST(request: Request) {
     return jsonError("Content-Type must be application/json.", 415);
   }
 
-  const contentLength = Number(request.headers.get("content-length"));
-
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) {
-    return jsonError("Request body is too large.", 413);
-  }
-
   try {
-    const rawBody = await request.text();
+    const bodyResult = await readJsonBody(request, MAX_BODY_SIZE);
 
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE) {
-      return jsonError("Request body is too large.", 413);
+    if (!bodyResult.success) {
+      return jsonError(bodyResult.message, bodyResult.status);
     }
 
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      return jsonError("Invalid JSON request body.", 400);
-    }
-
-    const parsed = submissionSchema.safeParse(body);
+    const parsed = submissionSchema.safeParse(bodyResult.data);
 
     if (!parsed.success) {
       return jsonError("Invalid challenge submission.", 400);

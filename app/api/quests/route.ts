@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { readJsonBody } from "@/lib/http/read-json-body";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { questRateLimits } from "@/lib/auth/rate-limit";
 import { connectToDatabase } from "@/lib/db/mongoose";
@@ -351,27 +352,13 @@ export async function POST(request: Request) {
       return jsonError("Content-Type must be application/json.", 415);
     }
 
-    const contentLength = Number(request.headers.get("content-length"));
+    const bodyResult = await readJsonBody(request, MAX_BODY_SIZE);
 
-    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) {
-      return jsonError("Request body is too large.", 413);
+    if (!bodyResult.success) {
+      return jsonError(bodyResult.message, bodyResult.status);
     }
 
-    const rawBody = await request.text();
-
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE) {
-      return jsonError("Request body is too large.", 413);
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      return jsonError("Invalid JSON request body.", 400);
-    }
-
-    const validation = requestSchema.safeParse(body);
+    const validation = requestSchema.safeParse(bodyResult.data);
 
     if (!validation.success) {
       return jsonError("Invalid quest request.", 400);
