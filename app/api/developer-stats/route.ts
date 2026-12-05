@@ -15,6 +15,10 @@ import { WEEKLY_QUESTS } from "@/lib/progression/weekly-quests";
 const ACTIVITY_PERIOD_DAYS = 30;
 const RECENT_ACTIVITY_LIMIT = 10;
 
+const challengeById = new Map(
+  challengeBank.map((challenge) => [challenge.id, challenge] as const),
+);
+
 export async function GET() {
   await connection();
 
@@ -30,19 +34,23 @@ export async function GET() {
     const userObjectId = new mongoose.Types.ObjectId(user.id);
 
     // Use UTC consistently for activity aggregation and date labels.
-    const periodStart = new Date();
-    periodStart.setUTCHours(0, 0, 0, 0);
-    periodStart.setUTCDate(periodStart.getUTCDate() - ACTIVITY_PERIOD_DAYS + 1);
+    const periodEnd = new Date();
+    periodEnd.setUTCHours(0, 0, 0, 0);
+    periodEnd.setUTCDate(periodEnd.getUTCDate() + 1);
+
+    const periodStart = new Date(periodEnd);
+    periodStart.setUTCDate(periodStart.getUTCDate() - ACTIVITY_PERIOD_DAYS);
 
     const [
       languageResults,
       xpResults,
-      challengeEvents,
+      challengeSummaryResults,
       activityResults,
       recentAnalyses,
       recentProgressEvents,
       totalAnalyses,
       totalMilestones,
+      challengeTrendResults,
     ] = await Promise.all([
       // Lifetime language breakdown.
       DebugAnalysis.aggregate([
@@ -72,21 +80,32 @@ export async function GET() {
         },
       ]),
 
-      // All challenge completion events.
-      ProgressEvent.find({
-        userId: userObjectId,
-        sourceType: "challenge",
-      })
-        .select("sourceId createdAt xpAwarded")
-        .sort({ createdAt: -1 })
-        .lean(),
+      // Aggregate challenge completions by challenge ID.
+      // This avoids loading every lifetime event into application memory.
+      ProgressEvent.aggregate([
+        {
+          $match: {
+            userId: userObjectId,
+            sourceType: "challenge",
+          },
+        },
+        {
+          $group: {
+            _id: "$sourceId",
+            count: { $sum: 1 },
+          },
+        },
+      ]),
 
       // Last 30 UTC days of analysis activity.
       DebugAnalysis.aggregate([
         {
           $match: {
             userId: userObjectId,
-            createdAt: { $gte: periodStart },
+            createdAt: {
+              $gte: periodStart,
+              $lt: periodEnd,
+            },
           },
         },
         {
@@ -137,6 +156,29 @@ export async function GET() {
         userId: userObjectId,
         sourceType: "milestone",
       }),
+
+      // Challenge activity trend for the last 30 UTC days.
+      ProgressEvent.aggregate([
+        {
+          $match: {
+            userId: userObjectId,
+            sourceType: "challenge",
+            createdAt: { $gte: periodStart },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: "$createdAt",
+                timezone: "UTC",
+              },
+            },
+            challenges: { $sum: 1 },
+          },
+        },
+      ]),
     ]);
 
     // XP breakdown by reward source.
@@ -167,20 +209,24 @@ export async function GET() {
 
     const challengeLanguageCounts = new Map<string, number>();
 
-    for (const event of challengeEvents) {
-      const challenge = challengeBank.find(
-        (item) => item.id === event.sourceId,
-      );
+    // Total includes every challenge event, including unknown legacy IDs.
+    const totalChallenges = challengeSummaryResults.reduce(
+      (total, result) => total + result.count,
+      0,
+    );
+
+    for (const result of challengeSummaryResults) {
+      const challenge = challengeById.get(result._id);
 
       if (!challenge) continue;
 
       if (Object.hasOwn(challengeCounts, challenge.difficulty)) {
-        challengeCounts[challenge.difficulty] += 1;
+        challengeCounts[challenge.difficulty] += result.count;
       }
 
       challengeLanguageCounts.set(
         challenge.language,
-        (challengeLanguageCounts.get(challenge.language) ?? 0) + 1,
+        (challengeLanguageCounts.get(challenge.language) ?? 0) + result.count,
       );
     }
 
@@ -201,28 +247,6 @@ export async function GET() {
         challenges: 0,
       });
     }
-
-    const challengeTrendResults = await ProgressEvent.aggregate([
-      {
-        $match: {
-          userId: userObjectId,
-          sourceType: "challenge",
-          createdAt: { $gte: periodStart },
-        },
-      },
-      {
-        $group: {
-          _id: {
-            $dateToString: {
-              format: "%Y-%m-%d",
-              date: "$createdAt",
-              timezone: "UTC",
-            },
-          },
-          challenges: { $sum: 1 },
-        },
-      },
-    ]);
 
     for (const result of challengeTrendResults) {
       const existing = activityMap.get(result._id) ?? {
@@ -290,9 +314,7 @@ export async function GET() {
       let description = "Progress reward claimed";
 
       if (event.sourceType === "challenge") {
-        const challenge = challengeBank.find(
-          (item) => item.id === event.sourceId,
-        );
+        const challenge = challengeById.get(event.sourceId);
 
         title = challenge?.title ?? "Coding Challenge";
         description = "Challenge completed";
@@ -349,8 +371,6 @@ export async function GET() {
       language: result._id,
       count: result.count,
     }));
-
-    const totalChallenges = challengeEvents.length;
 
     const totalXp = Object.values(xpCounts).reduce(
       (total, item) => total + item.xp,

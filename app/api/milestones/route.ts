@@ -22,7 +22,25 @@ const claimSchema = z.object({
 });
 
 function jsonError(message: string, status: number, headers?: HeadersInit) {
-  return NextResponse.json({ error: message }, { status, headers });
+  return NextResponse.json(
+    { error: message },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...headers,
+      },
+    },
+  );
+}
+
+function jsonSuccess(data: Record<string, unknown>, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
 async function getAuthenticatedUser() {
@@ -39,7 +57,9 @@ export async function GET() {
   try {
     const auth = await getAuthenticatedUser();
 
-    if ("error" in auth) return auth.error;
+    if ("error" in auth) {
+      return auth.error;
+    }
 
     await connectToDatabase();
 
@@ -51,9 +71,12 @@ export async function GET() {
       return jsonError("User not found.", 404);
     }
 
+    const milestoneIds = LEARNING_MILESTONES.map((milestone) => milestone.id);
+
     const completedEvents = await ProgressEvent.find({
       userId: auth.user.id,
       sourceType: "milestone",
+      sourceId: { $in: milestoneIds },
     })
       .select("sourceId")
       .lean();
@@ -74,18 +97,11 @@ export async function GET() {
       eligible: isMilestoneEligible(milestone, progress),
     }));
 
-    return NextResponse.json(
-      {
-        milestones,
-        progress,
-        completedMilestones: user.completedMilestones ?? 0,
-      },
-      {
-        headers: {
-          "Cache-Control": "no-store",
-        },
-      },
-    );
+    return jsonSuccess({
+      milestones,
+      progress,
+      completedMilestones: user.completedMilestones ?? 0,
+    });
   } catch (error) {
     console.error("Milestone loading failed:", error);
     return jsonError("Unable to load learning milestones.", 500);
@@ -96,7 +112,9 @@ export async function POST(request: Request) {
   try {
     const auth = await getAuthenticatedUser();
 
-    if ("error" in auth) return auth.error;
+    if ("error" in auth) {
+      return auth.error;
+    }
 
     let rateLimitResult;
 
@@ -108,9 +126,9 @@ export async function POST(request: Request) {
     }
 
     if (!rateLimitResult.success) {
-      const retryAfter = Math.max(
-        1,
-        Math.ceil((rateLimitResult.reset - Date.now()) / 1000),
+      const retryAfter = Math.min(
+        300,
+        Math.max(1, Math.ceil((rateLimitResult.reset - Date.now()) / 1000)),
       );
 
       return jsonError(
@@ -122,7 +140,13 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!request.headers.get("content-type")?.includes("application/json")) {
+    const contentType = request.headers
+      .get("content-type")
+      ?.split(";")[0]
+      .trim()
+      .toLowerCase();
+
+    if (contentType !== "application/json") {
       return jsonError("Content-Type must be application/json.", 415);
     }
 
@@ -172,15 +196,18 @@ export async function POST(request: Request) {
     });
 
     if (!result.awarded) {
-      return NextResponse.json({
-        success: true,
-        alreadyCompleted: true,
-        milestoneId: milestone.id,
-        xpAwarded: 0,
-      });
+      return jsonSuccess(
+        {
+          success: true,
+          alreadyCompleted: true,
+          milestoneId: milestone.id,
+          xpAwarded: 0,
+        },
+        200,
+      );
     }
 
-    return NextResponse.json({
+    return jsonSuccess({
       success: true,
       alreadyCompleted: false,
       milestoneId: milestone.id,

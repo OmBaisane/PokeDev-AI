@@ -6,6 +6,7 @@ import { debugAnalysisRequestSchema } from "@/lib/ai/schemas";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { aiRateLimits } from "@/lib/auth/rate-limit";
 import { awardProgressionXp } from "@/lib/progression/reward-service";
+import { readJsonBody } from "@/lib/http/read-json-body";
 
 const MAX_BODY_SIZE = 64 * 1024;
 
@@ -29,14 +30,14 @@ function sanitizeProviderDiagnostic(value: unknown): string | undefined {
 }
 
 export async function POST(request: NextRequest) {
-  if (!request.headers.get("content-type")?.includes("application/json")) {
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+
+  if (contentType !== "application/json") {
     return jsonError("Content-Type must be application/json.", 415);
-  }
-
-  const contentLength = Number(request.headers.get("content-length"));
-
-  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_SIZE) {
-    return jsonError("Request body is too large.", 413);
   }
 
   let user;
@@ -51,64 +52,13 @@ export async function POST(request: NextRequest) {
     return jsonError("Authentication required.", 401);
   }
 
-  // Read the request stream with a strict size limit.
-  const reader = request.body?.getReader();
+  const body = await readJsonBody(request, MAX_BODY_SIZE);
 
-  if (!reader) {
-    return jsonError("Request body is required.", 400);
+  if (!body.success) {
+    return jsonError(body.message, body.status);
   }
 
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-
-      if (done) break;
-
-      totalBytes += value.byteLength;
-
-      if (totalBytes > MAX_BODY_SIZE) {
-        await reader.cancel().catch(() => undefined);
-        return jsonError("Request body is too large.", 413);
-      }
-
-      chunks.push(value);
-    }
-  } catch {
-    return jsonError("Unable to read request body.", 400);
-  } finally {
-    reader.releaseLock();
-  }
-
-  // Combine the chunks into one byte array.
-  const bodyBytes = new Uint8Array(totalBytes);
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    bodyBytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  // Decode UTF-8 strictly to reject malformed request bodies.
-  let rawBody: string;
-
-  try {
-    rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
-  } catch {
-    return jsonError("Invalid request body encoding.", 400);
-  }
-
-  let parsedBody: unknown;
-
-  try {
-    parsedBody = JSON.parse(rawBody);
-  } catch {
-    return jsonError("Invalid JSON body.", 400);
-  }
-
-  const validation = debugAnalysisRequestSchema.safeParse(parsedBody);
+  const validation = debugAnalysisRequestSchema.safeParse(body.data);
 
   if (!validation.success) {
     return NextResponse.json(
@@ -182,14 +132,12 @@ export async function POST(request: NextRequest) {
           })
         : undefined;
 
-    // Groq SDK APIError.error contains the provider response body.
-    // Some response bodies nest diagnostic fields inside another error object.
     const details = errorBody?.error ?? errorBody;
 
     console.error("[AI analysis] Provider request failed:", {
       name:
         typeof providerError.name === "string"
-          ? providerError.name
+          ? sanitizeProviderDiagnostic(providerError.name)
           : "UnknownError",
       status,
       message: sanitizeProviderDiagnostic(details?.message),
@@ -203,7 +151,7 @@ export async function POST(request: NextRequest) {
 
       const retryAfter =
         retryAfterHeader && /^\d+$/.test(retryAfterHeader)
-          ? Math.max(1, Number(retryAfterHeader))
+          ? Math.min(300, Math.max(1, Number(retryAfterHeader)))
           : 30;
 
       return jsonError(
@@ -262,8 +210,8 @@ export async function POST(request: NextRequest) {
       sourceType: "analysis",
       sourceId: savedAnalysis._id.toString(),
     });
-  } catch (error) {
-    console.error("[AI analysis] Progression reward failed:", error);
+  } catch {
+    console.error("[AI analysis] Progression reward failed.");
   }
 
   return NextResponse.json({

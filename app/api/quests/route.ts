@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { z } from "zod";
 
 import { readJsonBody } from "@/lib/http/read-json-body";
@@ -40,6 +41,11 @@ const requestSchema = z.discriminatedUnion("action", [
 
 type ActivityCounts = DailyQuestActivityCounts;
 
+type ActivityCountResult = {
+  _id: "analysis" | "challenge";
+  count: number;
+};
+
 function jsonError(message: string, status: number, headers?: HeadersInit) {
   return NextResponse.json(
     { error: message },
@@ -79,29 +85,37 @@ async function getActivityCounts(
   start: Date,
   end: Date,
 ): Promise<ActivityCounts> {
-  const events = await ProgressEvent.find({
-    userId,
-    sourceType: { $in: ["analysis", "challenge"] },
-    createdAt: {
-      $gte: start,
-      $lt: end,
+  const results = await ProgressEvent.aggregate<ActivityCountResult>([
+    {
+      $match: {
+        userId: new mongoose.Types.ObjectId(userId),
+        sourceType: { $in: ["analysis", "challenge"] },
+        createdAt: {
+          $gte: start,
+          $lt: end,
+        },
+      },
     },
-  })
-    .select("sourceType")
-    .lean();
+    {
+      $group: {
+        _id: "$sourceType",
+        count: { $sum: 1 },
+      },
+    },
+  ]);
 
   const counts: ActivityCounts = {
     analysis: 0,
     challenge: 0,
   };
 
-  for (const event of events) {
-    if (event.sourceType === "analysis") {
-      counts.analysis += 1;
+  for (const result of results) {
+    if (result._id === "analysis") {
+      counts.analysis = result.count;
     }
 
-    if (event.sourceType === "challenge") {
-      counts.challenge += 1;
+    if (result._id === "challenge") {
+      counts.challenge = result.count;
     }
   }
 
@@ -348,7 +362,13 @@ export async function POST(request: Request) {
       return auth.error;
     }
 
-    if (!request.headers.get("content-type")?.includes("application/json")) {
+    const contentType = request.headers
+      .get("content-type")
+      ?.split(";")[0]
+      .trim()
+      .toLowerCase();
+
+    if (contentType !== "application/json") {
       return jsonError("Content-Type must be application/json.", 415);
     }
 
@@ -375,9 +395,9 @@ export async function POST(request: Request) {
     }
 
     if (!rateLimitResult.success) {
-      const retryAfter = Math.max(
-        1,
-        Math.ceil((rateLimitResult.reset - Date.now()) / 1000),
+      const retryAfter = Math.min(
+        300,
+        Math.max(1, Math.ceil((rateLimitResult.reset - Date.now()) / 1000)),
       );
 
       return jsonError(
