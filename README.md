@@ -9,9 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OmBaisane/PokeDev-AI">
-    GitHub Repository
-  </a>
+  [Live Demo](https://poke-dev-ai.vercel.app/) · [GitHub Repository](https://github.com/OmBaisane/PokeDev-AI)
 </p>
 
 ---
@@ -48,17 +46,17 @@ The platform is designed for beginner and intermediate developers, with support 
 - Learning milestones and rewards.
 - Progress tracking across activities.
 
+### Quests
+
+- Complete developer learning activities.
+- Track weekly quest progress.
+- Claim XP rewards for completed quests.
+
 ### Achievements and Badges
 
 - Unlock achievements through development activities.
 - Track achievement progress.
 - Explore different achievement rarities.
-
-### Daily Quests
-
-- Complete daily development activities.
-- Track quest progress.
-- Claim XP rewards.
 
 ### Developer Stats
 
@@ -109,7 +107,7 @@ Each starter has its own visual identity and evolution stages.
 
 - Argon2 password hashing
 - HTTP-only session cookies
-- Email-independent account registration and login
+- Hashed session tokens
 - Zod request validation
 - Upstash Redis rate limiting
 
@@ -119,9 +117,13 @@ Each starter has its own visual identity and evolution stages.
 PokeDev-AI/
 ├── app/
 │   ├── (auth)/
+│   │   ├── login/
+│   │   └── register/
 │   ├── actions/
 │   ├── api/
 │   ├── dashboard/
+│   ├── privacy/
+│   ├── terms/
 │   ├── layout.tsx
 │   └── page.tsx
 ├── components/
@@ -142,7 +144,7 @@ PokeDev-AI/
 ├── public/
 │   ├── branding/
 │   ├── images/
-│   └── app icons and metadata assets
+│   └── PWA icons, favicon, manifest and OG image
 ├── .env.example
 ├── next.config.ts
 ├── package.json
@@ -239,11 +241,13 @@ The production application runs on the configured Next.js port, normally `3000`.
 
 ## Deployment
 
-PokeDev AI is built with Next.js and can be deployed on a compatible hosting platform such as Vercel.
+PokeDev AI is deployed on Vercel:
 
-General deployment checklist:
+https://poke-dev-ai.vercel.app/
 
-1. Import the GitHub repository into your deployment platform.
+For deployment on a compatible hosting platform:
+
+1. Import the GitHub repository.
 2. Configure all required environment variables.
 3. Verify MongoDB connectivity.
 4. Verify Groq API access.
@@ -255,19 +259,19 @@ Never expose server-side credentials in client-side code.
 
 ## Security
 
-PokeDev AI currently provides email-independent account registration and login. Email verification and password recovery are not included in this showcase release. Users should keep their account credentials secure.
+PokeDev AI provides email-independent account registration and login. Email verification and password-reset functionality are not included in this showcase release.
 
-PokeDev AI uses several security measures, including:
+Security measures include:
 
 - Password hashing with Argon2.
 - HTTP-only authentication cookies.
-- Session token hashing.
+- Hashed session tokens.
 - Registration and login rate limiting.
 - Request validation using Zod.
 - Rate limiting using Upstash Redis.
 - Session-based authentication checks for protected functionality.
 
-Security configuration and production environment variables should be reviewed before deployment.
+PokeDev AI is an educational portfolio project and should not be treated as a security-certified production service.
 
 ## Project Status
 
@@ -276,14 +280,16 @@ PokeDev AI has completed its core development milestones, including:
 - AI debugging functionality.
 - Authentication and account management.
 - Analysis history.
-- XP and progression system.
+- XP and Pokémon evolution system.
 - Learning milestones.
 - Achievements and badges.
-- Daily quests.
+- Quests and rewards.
 - Developer statistics.
-- Dashboard and navigation polish.
+- Dashboard customization and navigation.
+- Responsive UI and accessibility improvements.
+- API security and performance improvements.
 
-The project is undergoing its final QA and launch-readiness milestone.
+The project is undergoing its final quality assurance and release-readiness review.
 
 ## License
 
