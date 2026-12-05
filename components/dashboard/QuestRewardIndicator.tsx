@@ -381,7 +381,7 @@ export default function QuestRewardIndicator() {
           <div
             role="dialog"
             aria-label="Rewards Center"
-            className="absolute right-0 top-12 z-100 flex max-h-[min(75vh,620px)] w-[min(92vw,390px)] flex-col overflow-hidden rounded-2xl border border-[#D6A84B]/25 bg-[#111113] shadow-2xl shadow-black/60"
+            className="absolute right-0 top-12 z-100 flex max-h-[min(75vh,620px)] w-[min(92vw,390px)] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[#D6A84B]/25 bg-[#111113] shadow-2xl shadow-black/60 max-sm:fixed max-sm:left-1/2 max-sm:right-auto max-sm:top-16 max-sm:-translate-x-1/2"
           >
             <div className="border-b border-white/[0.07] bg-linear-to-br from-[#191714] to-[#111113] p-5">
               <div className="flex items-start justify-between gap-3">

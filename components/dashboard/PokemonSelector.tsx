@@ -24,7 +24,7 @@ const starters: {
   {
     name: "Pyronix",
     type: "Fire",
-    image: "/images/pokemon/pyronix.png",
+    image: "/images/pokemon/pyronix.webp",
     description: "A passionate companion with blazing potential.",
     accent: "text-orange-300",
     border: "border-orange-400/25",
@@ -33,7 +33,7 @@ const starters: {
   {
     name: "Aquavex",
     type: "Water",
-    image: "/images/pokemon/aquavex.png",
+    image: "/images/pokemon/aquavex.webp",
     description: "A calm companion with powerful adaptability.",
     accent: "text-sky-300",
     border: "border-sky-400/25",
@@ -42,7 +42,7 @@ const starters: {
   {
     name: "Thornyx",
     type: "Grass",
-    image: "/images/pokemon/thornyx.png",
+    image: "/images/pokemon/thornyx.webp",
     description: "A resilient companion with nature's strength.",
     accent: "text-emerald-300",
     border: "border-emerald-400/25",

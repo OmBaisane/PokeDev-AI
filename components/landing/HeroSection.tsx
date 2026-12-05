@@ -76,10 +76,10 @@ export default function HeroSection() {
 
         <div className="relative overflow-hidden rounded-4xl border border-[#D6A84B]/15 bg-[#0B0B0D] shadow-[0_25px_100px_rgba(0,0,0,0.45)]">
           <Image
-            src="/images/hero/pokedev-starters-hero.png"
+            src="/images/hero/pokedev-starters-hero.webp"
             alt="Pyronix, Aquavex and Thornyx standing together as the three starter companions of PokeDev AI"
-            width={1536}
-            height={1024}
+            width={2752}
+            height={1536}
             priority
             sizes="(max-width: 768px) 100vw, 58vw"
             className="relative z-10 h-auto w-full object-contain"

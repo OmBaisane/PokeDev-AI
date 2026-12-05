@@ -12,42 +12,42 @@ type Props = {
   onClose: () => void;
 };
 
-const idleGifs: Record<
+const idleImages: Record<
   "Pyronix" | "Aquavex" | "Thornyx",
   readonly [string, string, string]
 > = {
   Pyronix: [
-    "/images/pokemon/idle/pyronix.gif",
-    "/images/pokemon/idle/cindervolt.gif",
-    "/images/pokemon/idle/solpyrax.gif",
+    "/images/pokemon/idle/pyronix.webp",
+    "/images/pokemon/idle/cindervolt.webp",
+    "/images/pokemon/idle/solpyrax.webp",
   ],
   Aquavex: [
-    "/images/pokemon/idle/aquavex.gif",
-    "/images/pokemon/idle/rivucrest.gif",
-    "/images/pokemon/idle/tiderion.gif",
+    "/images/pokemon/idle/aquavex.webp",
+    "/images/pokemon/idle/rivucrest.webp",
+    "/images/pokemon/idle/tiderion.webp",
   ],
   Thornyx: [
-    "/images/pokemon/idle/thornyx.gif",
-    "/images/pokemon/idle/briarthorn.gif",
-    "/images/pokemon/idle/verdantyr.gif",
+    "/images/pokemon/idle/thornyx.webp",
+    "/images/pokemon/idle/briarthorn.webp",
+    "/images/pokemon/idle/verdantyr.webp",
   ],
 };
 
-const evolutionGifs: Record<
+const evolutionImages: Record<
   "Pyronix" | "Aquavex" | "Thornyx",
   readonly [string, string]
 > = {
   Pyronix: [
-    "/images/pokemon/evolution/pyronix-to-cindervolt-evolution.gif",
-    "/images/pokemon/evolution/cindervolt-to-solpyrax-evolution.gif",
+    "/images/pokemon/evolution/pyronix-to-cindervolt-evolution.webp",
+    "/images/pokemon/evolution/cindervolt-to-solpyrax-evolution.webp",
   ],
   Aquavex: [
-    "/images/pokemon/evolution/aquavex-to-rivucrest-evolution.gif",
-    "/images/pokemon/evolution/rivucrest-to-tiderion-evolution.gif",
+    "/images/pokemon/evolution/aquavex-to-rivucrest-evolution.webp",
+    "/images/pokemon/evolution/rivucrest-to-tiderion-evolution.webp",
   ],
   Thornyx: [
-    "/images/pokemon/evolution/thornyx-to-briarthorn-evolution.gif",
-    "/images/pokemon/evolution/briarthorn-to-verdantyr-evolution.gif",
+    "/images/pokemon/evolution/thornyx-to-briarthorn-evolution.webp",
+    "/images/pokemon/evolution/briarthorn-to-verdantyr-evolution.webp",
   ],
 };
 
@@ -134,19 +134,19 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
   const currentStageIndex = celebration.evolutionStage - 1;
 
   const pokemonImage =
-    idleGifs[celebration.pokemonName][currentStageIndex as 0 | 1 | 2];
+    idleImages[celebration.pokemonName][currentStageIndex as 0 | 1 | 2];
 
   const transitionIndex =
     celebration.evolutionStage === celebration.previousEvolutionStage + 1
       ? celebration.previousEvolutionStage - 1
       : -1;
 
-  const evolutionGif =
+  const evolutionImage =
     isEvolution && transitionIndex >= 0 && transitionIndex <= 1
-      ? evolutionGifs[celebration.pokemonName][transitionIndex as 0 | 1]
+      ? evolutionImages[celebration.pokemonName][transitionIndex as 0 | 1]
       : null;
 
-  const celebrationImage = evolutionGif ?? pokemonImage;
+  const celebrationImage = evolutionImage ?? pokemonImage;
 
   return createPortal(
     <div
@@ -186,13 +186,13 @@ export default function ProgressCelebration({ celebration, onClose }: Props) {
             <picture className="relative h-48 w-48">
               <source
                 media="(prefers-reduced-motion: reduce)"
-                srcSet={`/images/pokemon/${currentPokemon.name.toLowerCase()}.png`}
+                srcSet={`/images/pokemon/${currentPokemon.name.toLowerCase()}.webp`}
               />
 
               <Image
                 src={celebrationImage}
                 alt={
-                  evolutionGif
+                  evolutionImage
                     ? `${previousPokemon?.name ?? celebration.pokemonName} evolving into ${currentPokemon.name}`
                     : currentPokemon.name
                 }

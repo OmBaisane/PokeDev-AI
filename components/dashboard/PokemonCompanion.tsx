@@ -10,32 +10,32 @@ interface PokemonCompanionProps {
 const evolutionImages: Record<PokemonName, readonly [string, string, string]> =
   {
     Pyronix: [
-      "/images/pokemon/pyronix.png",
-      "/images/pokemon/cindervolt.png",
-      "/images/pokemon/solpyrax.png",
+      "/images/pokemon/pyronix.webp",
+      "/images/pokemon/cindervolt.webp",
+      "/images/pokemon/solpyrax.webp",
     ],
     Aquavex: [
-      "/images/pokemon/aquavex.png",
-      "/images/pokemon/rivucrest.png",
-      "/images/pokemon/tiderion.png",
+      "/images/pokemon/aquavex.webp",
+      "/images/pokemon/rivucrest.webp",
+      "/images/pokemon/tiderion.webp",
     ],
     Thornyx: [
-      "/images/pokemon/thornyx.png",
-      "/images/pokemon/briarthorn.png",
-      "/images/pokemon/verdantyr.png",
+      "/images/pokemon/thornyx.webp",
+      "/images/pokemon/briarthorn.webp",
+      "/images/pokemon/verdantyr.webp",
     ],
   };
 
 const idleImages: Record<string, string> = {
-  Pyronix: "/images/pokemon/idle/pyronix.gif",
-  Cindervolt: "/images/pokemon/idle/cindervolt.gif",
-  Solpyrax: "/images/pokemon/idle/solpyrax.gif",
-  Aquavex: "/images/pokemon/idle/aquavex.gif",
-  Rivucrest: "/images/pokemon/idle/rivucrest.gif",
-  Tiderion: "/images/pokemon/idle/tiderion.gif",
-  Thornyx: "/images/pokemon/idle/thornyx.gif",
-  Briarthorn: "/images/pokemon/idle/briarthorn.gif",
-  Verdantyr: "/images/pokemon/idle/verdantyr.gif",
+  Pyronix: "/images/pokemon/idle/pyronix.webp",
+  Cindervolt: "/images/pokemon/idle/cindervolt.webp",
+  Solpyrax: "/images/pokemon/idle/solpyrax.webp",
+  Aquavex: "/images/pokemon/idle/aquavex.webp",
+  Rivucrest: "/images/pokemon/idle/rivucrest.webp",
+  Tiderion: "/images/pokemon/idle/tiderion.webp",
+  Thornyx: "/images/pokemon/idle/thornyx.webp",
+  Briarthorn: "/images/pokemon/idle/briarthorn.webp",
+  Verdantyr: "/images/pokemon/idle/verdantyr.webp",
 };
 
 export default function PokemonCompanion({
@@ -48,7 +48,7 @@ export default function PokemonCompanion({
 
   const staticImage = evolutionImages[pokemon][safeStage - 1];
   const idleImage = idleImages[currentEvolution.name] ?? staticImage;
-  const isAnimated = idleImage.endsWith(".gif");
+  const isAnimated = idleImage !== staticImage;
 
   return (
     <div className="relative mt-7 overflow-hidden rounded-3xl border border-[#D6A84B]/15 bg-linear-to-br from-[#19160F] via-[#111113] to-[#0B0B0D] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.25)] sm:p-7">
